@@ -62,8 +62,14 @@ export const ProfitLossReport: React.FC = () => {
       end = new Date(2030, 11, 31);
       label = 'Seluruh Waktu (Semua Transaksi)';
     } else if (period === 'custom') {
-      start = new Date(customStartDate + 'T00:00:00');
-      end = new Date(customEndDate + 'T23:59:59');
+      const parsedStart = customStartDate
+        ? new Date(customStartDate + 'T00:00:00')
+        : new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0);
+      const parsedEnd = customEndDate
+        ? new Date(customEndDate + 'T23:59:59')
+        : new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59);
+      start = isNaN(parsedStart.getTime()) ? new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0) : parsedStart;
+      end = isNaN(parsedEnd.getTime()) ? new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59) : parsedEnd;
       label = `${formatDateOnly(start.toISOString())} s/d ${formatDateOnly(end.toISOString())}`;
     }
 

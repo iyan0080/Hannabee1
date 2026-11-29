@@ -142,9 +142,10 @@ interface WarungContextType {
       paymentMethod?: 'TUNAI' | 'TRANSFER';
       shoppingDate?: string;
       archiveToHistory?: boolean;
+      notes?: string;
     }
   ) => void;
-  archivePurchasedShoppingItems: (targetShoppingDate?: string, itemIds?: string[]) => { success: boolean; count: number };
+  archivePurchasedShoppingItems: (targetShoppingDate?: string, itemIds?: string[], recordToExpense?: boolean) => { success: boolean; count: number };
   recordAllHistoryShoppingItemsToExpenses: (targetShoppingDate?: string) => { success: boolean; count: number; totalAmount: number };
   recordSingleHistoryShoppingItemToExpense: (itemId: string, customAmount?: number, paymentMethod?: 'TUNAI' | 'TRANSFER') => { success: boolean; message: string };
   restoreShoppingItemFromArchive: (id: string) => void;
@@ -811,7 +812,7 @@ export const WarungProvider: React.FC<{ children: ReactNode }> = ({ children }) 
       }));
       return false;
     }
-  }, [products, transactions, expenses, customers, manualJournals, cashClosings, storeSettings, users]);
+  }, [products, categories, transactions, expenses, customers, manualJournals, cashClosings, storeSettings, users, shoppingItems]);
 
   // User Auth & Management Methods
   const login = useCallback((email: string, _password?: string): { success: boolean; message?: string } => {
@@ -2694,69 +2695,72 @@ export const WarungProvider: React.FC<{ children: ReactNode }> = ({ children }) 
   }, [currentUser, storeSettings]);
 
   const updateShoppingItem = useCallback((id: string, updatedData: Partial<ShoppingItem>) => {
-    setShoppingItems(prev =>
-      prev.map(item => {
-        if (item.id === id) {
-          const finalActualPrice = updatedData.actualPrice !== undefined ? updatedData.actualPrice : item.actualPrice;
-          const finalShoppingDate = updatedData.shoppingDate || item.shoppingDate || new Date().toISOString().slice(0, 10);
-          
-          let finalExpenseId = updatedData.expenseId !== undefined ? updatedData.expenseId : item.expenseId;
-          let finalIsRecorded = updatedData.isRecordedToExpense !== undefined ? updatedData.isRecordedToExpense : item.isRecordedToExpense;
-          let finalStatus = updatedData.status || item.status;
+    const item = shoppingItems.find(s => s.id === id);
+    if (!item) return;
 
-          // Otomatis masukkan ke Pengeluaran Kas setelah harga realisasi di-input
-          if (finalActualPrice !== undefined && finalActualPrice !== null && finalActualPrice > 0) {
-            finalStatus = 'PURCHASED';
-            finalIsRecorded = true;
-            
-            const existingExpense = finalExpenseId ? expenses.find(e => e.id === finalExpenseId) : undefined;
-            if (existingExpense) {
-              updateExpense(existingExpense.id, {
-                amount: finalActualPrice,
-                title: `Belanja Bahan: ${updatedData.name || item.name} (${updatedData.quantity || item.quantity} ${updatedData.unit || item.unit || 'item'})`,
-                category: 'Belanja Bahan Baku',
-                notes: (updatedData.supplierLocation || item.supplierLocation)
-                  ? `Dibeli di ${updatedData.supplierLocation || item.supplierLocation}. Tanggal: ${finalShoppingDate}. Realisasi: Rp ${finalActualPrice.toLocaleString('id-ID')}. ${updatedData.notes || item.notes || ''}`
-                  : `Tanggal: ${finalShoppingDate}. Realisasi: Rp ${finalActualPrice.toLocaleString('id-ID')}. ${updatedData.notes || item.notes || ''}`,
-              });
-            } else {
-              const newExpenseId = 'exp-' + Date.now() + '-' + Math.random().toString(36).substring(2, 6);
-              const newExpense: Expense = {
-                id: newExpenseId,
-                title: `Belanja Bahan: ${updatedData.name || item.name} (${updatedData.quantity || item.quantity} ${updatedData.unit || item.unit || 'item'})`,
-                category: 'Belanja Bahan Baku',
-                amount: finalActualPrice,
-                paymentMethod: 'TUNAI',
-                timestamp: `${finalShoppingDate}T${new Date().toISOString().slice(11, 19)}.000Z`,
-                recipient: updatedData.supplierLocation || item.supplierLocation || undefined,
-                cashierName: currentUser?.name || storeSettings.cashierName,
-                notes: (updatedData.supplierLocation || item.supplierLocation)
-                  ? `Dibeli di ${updatedData.supplierLocation || item.supplierLocation}. Tanggal: ${finalShoppingDate}. Realisasi: Rp ${finalActualPrice.toLocaleString('id-ID')}. ${updatedData.notes || item.notes || ''}`
-                  : `Tanggal: ${finalShoppingDate}. Realisasi: Rp ${finalActualPrice.toLocaleString('id-ID')}. ${updatedData.notes || item.notes || ''}`,
-              };
-              setExpenses(expList => [newExpense, ...expList]);
-              saveExpenseToFirestore(newExpense);
-              finalExpenseId = newExpenseId;
-            }
-          }
+    const finalActualPrice = updatedData.actualPrice !== undefined ? updatedData.actualPrice : item.actualPrice;
+    const finalShoppingDate = updatedData.shoppingDate || item.shoppingDate || new Date().toISOString().slice(0, 10);
 
-          const updated: ShoppingItem = {
-            ...item,
-            ...updatedData,
-            actualPrice: finalActualPrice,
-            status: finalStatus,
-            isRecordedToExpense: finalIsRecorded,
-            expenseId: finalExpenseId,
-            purchasedAt: finalStatus === 'PURCHASED' ? (item.purchasedAt || new Date().toISOString()) : item.purchasedAt,
-            purchasedBy: finalStatus === 'PURCHASED' ? (item.purchasedBy || currentUser?.name || storeSettings.cashierName) : item.purchasedBy,
-          };
-          saveShoppingItemToFirestore(updated);
-          return updated;
-        }
-        return item;
-      })
-    );
-  }, [expenses, currentUser, storeSettings, updateExpense]);
+    let finalExpenseId = updatedData.expenseId !== undefined ? updatedData.expenseId : item.expenseId;
+    let finalIsRecorded = updatedData.isRecordedToExpense !== undefined ? updatedData.isRecordedToExpense : item.isRecordedToExpense;
+    let finalStatus = updatedData.status || item.status;
+
+    // Otomatis masukkan ke Pengeluaran Kas setelah harga realisasi di-input
+    if (finalActualPrice !== undefined && finalActualPrice !== null && finalActualPrice > 0) {
+      finalStatus = 'PURCHASED';
+      finalIsRecorded = true;
+
+      const resolvedNotes = updatedData.notes !== undefined ? updatedData.notes : item.notes;
+      const resolvedLocation = updatedData.supplierLocation !== undefined ? updatedData.supplierLocation : item.supplierLocation;
+      const expenseNotes = resolvedLocation
+        ? `Dibeli di ${resolvedLocation}. Tanggal: ${finalShoppingDate}. Realisasi: Rp ${finalActualPrice.toLocaleString('id-ID')}. ${resolvedNotes || ''}`
+        : `Tanggal: ${finalShoppingDate}. Realisasi: Rp ${finalActualPrice.toLocaleString('id-ID')}. ${resolvedNotes || ''}`;
+      const expenseTitle = `Belanja Bahan: ${updatedData.name || item.name} (${updatedData.quantity || item.quantity} ${updatedData.unit || item.unit || 'item'})`;
+
+      const existingExpense = finalExpenseId ? expenses.find(e => e.id === finalExpenseId) : undefined;
+      if (existingExpense) {
+        updateExpense(existingExpense.id, {
+          amount: finalActualPrice,
+          title: expenseTitle,
+          category: 'Belanja Bahan Baku',
+          notes: expenseNotes,
+        });
+      } else {
+        const newExpenseId = `exp-item-${item.id}`;
+        const newExpense: Expense = {
+          id: newExpenseId,
+          title: expenseTitle,
+          category: 'Belanja Bahan Baku',
+          amount: finalActualPrice,
+          paymentMethod: 'TUNAI',
+          timestamp: `${finalShoppingDate}T${new Date().toISOString().slice(11, 19)}.000Z`,
+          recipient: resolvedLocation || undefined,
+          cashierName: currentUser?.name || storeSettings.cashierName,
+          notes: expenseNotes,
+        };
+        setExpenses(expList => {
+          const exists = expList.some(e => e.id === newExpenseId);
+          return exists ? expList.map(e => (e.id === newExpenseId ? newExpense : e)) : [newExpense, ...expList];
+        });
+        saveExpenseToFirestore(newExpense);
+        finalExpenseId = newExpenseId;
+      }
+    }
+
+    const updated: ShoppingItem = {
+      ...item,
+      ...updatedData,
+      actualPrice: finalActualPrice,
+      status: finalStatus,
+      isRecordedToExpense: finalIsRecorded,
+      expenseId: finalExpenseId,
+      purchasedAt: finalStatus === 'PURCHASED' ? (item.purchasedAt || new Date().toISOString()) : item.purchasedAt,
+      purchasedBy: finalStatus === 'PURCHASED' ? (item.purchasedBy || currentUser?.name || storeSettings.cashierName) : item.purchasedBy,
+    };
+
+    setShoppingItems(prev => prev.map(s => (s.id === id ? updated : s)));
+    saveShoppingItemToFirestore(updated);
+  }, [shoppingItems, expenses, currentUser, storeSettings, updateExpense]);
 
   const deleteShoppingItem = useCallback((id: string) => {
     setShoppingItems(prev => prev.filter(item => item.id !== id));
@@ -2764,58 +2768,60 @@ export const WarungProvider: React.FC<{ children: ReactNode }> = ({ children }) 
   }, []);
 
   const toggleShoppingItemStatus = useCallback((id: string, newStatus?: ShoppingItemStatus) => {
-    setShoppingItems(prev =>
-      prev.map(item => {
-        if (item.id === id) {
-          const nextStatus = newStatus || (item.status === 'PURCHASED' ? 'PENDING' : 'PURCHASED');
-          const isNowPurchased = nextStatus === 'PURCHASED';
-          const dateUsed = isNowPurchased ? (item.shoppingDate || new Date().toISOString().slice(0, 10)) : item.shoppingDate;
-          
-          let newExpenseId = item.expenseId;
-          let isRecorded = item.isRecordedToExpense;
+    const item = shoppingItems.find(s => s.id === id);
+    if (!item) return;
 
-          if (isNowPurchased && !isRecorded) {
-            const cost = item.actualPrice || item.estimatedPrice || 0;
-            if (cost > 0) {
-              const newExpense: Expense = {
-                id: 'exp-' + Date.now(),
-                title: `Belanja Bahan: ${item.name} (${item.quantity} ${item.unit || 'item'})`,
-                category: 'Belanja Bahan Baku',
-                amount: cost,
-                paymentMethod: 'TUNAI',
-                timestamp: `${dateUsed}T${new Date().toTimeString().slice(0, 8)}.000Z`,
-                recipient: item.supplierLocation || undefined,
-                cashierName: currentUser?.name || storeSettings.cashierName,
-                notes: item.notes || (item.supplierLocation ? `Dibeli di ${item.supplierLocation}` : undefined),
-              };
-              setExpenses(expList => [newExpense, ...expList]);
-              saveExpenseToFirestore(newExpense);
-              newExpenseId = newExpense.id;
-              isRecorded = true;
-            }
-          } else if (!isNowPurchased && isRecorded && item.expenseId) {
-            setExpenses(expList => expList.filter(e => e.id !== item.expenseId));
-            deleteExpenseFromFirestore(item.expenseId);
-            newExpenseId = undefined;
-            isRecorded = false;
-          }
+    const nextStatus = newStatus || (item.status === 'PURCHASED' ? 'PENDING' : 'PURCHASED');
+    const isNowPurchased = nextStatus === 'PURCHASED';
+    const dateUsed = isNowPurchased ? (item.shoppingDate || new Date().toISOString().slice(0, 10)) : item.shoppingDate;
 
-          const updated: ShoppingItem = {
-            ...item,
-            status: nextStatus,
-            purchasedAt: isNowPurchased ? (item.purchasedAt || new Date().toISOString()) : undefined,
-            purchasedBy: isNowPurchased ? (currentUser?.name || storeSettings.cashierName) : undefined,
-            shoppingDate: dateUsed,
-            expenseId: newExpenseId,
-            isRecordedToExpense: isRecorded,
-          };
-          saveShoppingItemToFirestore(updated);
-          return updated;
-        }
-        return item;
-      })
-    );
-  }, [currentUser, storeSettings]);
+    let newExpenseId = item.expenseId;
+    let isRecorded = item.isRecordedToExpense;
+
+    if (isNowPurchased && !isRecorded) {
+      const cost = item.actualPrice || item.estimatedPrice || 0;
+      if (cost > 0) {
+        const expId = `exp-item-${item.id}`;
+        const newExpense: Expense = {
+          id: expId,
+          title: `Belanja Bahan: ${item.name} (${item.quantity} ${item.unit || 'item'})`,
+          category: 'Belanja Bahan Baku',
+          amount: cost,
+          paymentMethod: 'TUNAI',
+          timestamp: `${dateUsed}T${new Date().toTimeString().slice(0, 8)}.000Z`,
+          recipient: item.supplierLocation || undefined,
+          cashierName: currentUser?.name || storeSettings.cashierName,
+          notes: item.notes || (item.supplierLocation ? `Dibeli di ${item.supplierLocation}` : undefined),
+        };
+        setExpenses(expList => {
+          const exists = expList.some(e => e.id === expId);
+          return exists ? expList.map(e => (e.id === expId ? newExpense : e)) : [newExpense, ...expList];
+        });
+        saveExpenseToFirestore(newExpense);
+        newExpenseId = newExpense.id;
+        isRecorded = true;
+      }
+    } else if (!isNowPurchased && isRecorded && item.expenseId) {
+      const expenseIdToDelete = item.expenseId;
+      setExpenses(expList => expList.filter(e => e.id !== expenseIdToDelete));
+      deleteExpenseFromFirestore(expenseIdToDelete);
+      newExpenseId = undefined;
+      isRecorded = false;
+    }
+
+    const updated: ShoppingItem = {
+      ...item,
+      status: nextStatus,
+      purchasedAt: isNowPurchased ? (item.purchasedAt || new Date().toISOString()) : undefined,
+      purchasedBy: isNowPurchased ? (currentUser?.name || storeSettings.cashierName) : undefined,
+      shoppingDate: dateUsed,
+      expenseId: newExpenseId,
+      isRecordedToExpense: isRecorded,
+    };
+
+    setShoppingItems(prev => prev.map(s => (s.id === id ? updated : s)));
+    saveShoppingItemToFirestore(updated);
+  }, [shoppingItems, currentUser, storeSettings]);
 
   const recordShoppingItemAsExpense = useCallback((
     itemId: string,
@@ -2828,10 +2834,11 @@ export const WarungProvider: React.FC<{ children: ReactNode }> = ({ children }) 
     const amount = actualExpenseAmount || targetItem.actualPrice || targetItem.estimatedPrice || 0;
     const expenseDesc = `Belanja Bahan: ${targetItem.name} (${targetItem.quantity} ${targetItem.unit || 'item'})`;
     const dateUsed = targetItem.shoppingDate || (targetItem.purchasedAt ? targetItem.purchasedAt.slice(0, 10) : new Date().toISOString().slice(0, 10));
-    
-    // Create new Expense
+    const expenseId = targetItem.expenseId || `exp-item-${targetItem.id}`;
+
+    // Create or update Expense
     const newExpense: Expense = {
-      id: 'exp-' + Date.now(),
+      id: expenseId,
       title: expenseDesc,
       category: 'Belanja Bahan Baku',
       amount,
@@ -2842,7 +2849,10 @@ export const WarungProvider: React.FC<{ children: ReactNode }> = ({ children }) 
       notes: targetItem.supplierLocation ? `Dibeli di ${targetItem.supplierLocation}. Tanggal: ${dateUsed}. ${targetItem.notes || ''}` : `Tanggal: ${dateUsed}. ${targetItem.notes || ''}`,
     };
 
-    setExpenses(prev => [newExpense, ...prev]);
+    setExpenses(prev => {
+      const exists = prev.some(e => e.id === expenseId);
+      return exists ? prev.map(e => (e.id === expenseId ? newExpense : e)) : [newExpense, ...prev];
+    });
     saveExpenseToFirestore(newExpense);
 
     // Update the shopping item as recorded to expense
@@ -2872,6 +2882,7 @@ export const WarungProvider: React.FC<{ children: ReactNode }> = ({ children }) 
       paymentMethod?: 'TUNAI' | 'TRANSFER';
       shoppingDate?: string;
       archiveToHistory?: boolean;
+      notes?: string;
     }
   ) => {
     const targetItem = shoppingItems.find(s => s.id === itemId);
@@ -2882,24 +2893,29 @@ export const WarungProvider: React.FC<{ children: ReactNode }> = ({ children }) 
     const shouldArchive = options?.archiveToHistory ?? true;
     const payMethod = options?.paymentMethod || 'TUNAI';
     const dateUsed = options?.shoppingDate || targetItem.shoppingDate || new Date().toISOString().slice(0, 10);
+    const resolvedNotes = options?.notes !== undefined ? options.notes : targetItem.notes;
 
     let newExpenseId = targetItem.expenseId;
 
     if (shouldRecordExpense && actualPrice > 0) {
+      const expenseNotes = targetItem.supplierLocation
+        ? `Dibeli di ${targetItem.supplierLocation}. Tanggal: ${dateUsed}. Realisasi: Rp ${actualPrice.toLocaleString('id-ID')}. ${resolvedNotes || ''}`
+        : `Tanggal: ${dateUsed}. Realisasi: Rp ${actualPrice.toLocaleString('id-ID')}. ${resolvedNotes || ''}`;
+
       const existingExpense = targetItem.expenseId ? expenses.find(e => e.id === targetItem.expenseId) : undefined;
       if (existingExpense) {
         updateExpense(existingExpense.id, {
           amount: actualPrice,
           category: 'Belanja Bahan Baku',
           paymentMethod: payMethod === 'TRANSFER' ? 'TRANSFER' : 'TUNAI',
-          notes: targetItem.supplierLocation
-            ? `Dibeli di ${targetItem.supplierLocation}. Tanggal: ${dateUsed}. Realisasi: Rp ${actualPrice.toLocaleString('id-ID')}. ${targetItem.notes || ''}`
-            : `Tanggal: ${dateUsed}. Realisasi: Rp ${actualPrice.toLocaleString('id-ID')}. ${targetItem.notes || ''}`,
+          timestamp: `${dateUsed}T${new Date().toISOString().slice(11, 19)}.000Z`,
+          notes: expenseNotes,
         });
       } else {
         const expenseDesc = `Belanja Bahan: ${targetItem.name} (${targetItem.quantity} ${targetItem.unit || 'item'})`;
+        const detExpenseId = `exp-item-${targetItem.id}`;
         const newExpense: Expense = {
-          id: 'exp-' + Date.now() + '-' + Math.random().toString(36).substring(2, 6),
+          id: detExpenseId,
           title: expenseDesc,
           category: 'Belanja Bahan Baku',
           amount: actualPrice,
@@ -2907,12 +2923,13 @@ export const WarungProvider: React.FC<{ children: ReactNode }> = ({ children }) 
           timestamp: `${dateUsed}T${new Date().toISOString().slice(11, 19)}.000Z`,
           recipient: targetItem.supplierLocation || undefined,
           cashierName: currentUser?.name || storeSettings.cashierName,
-          notes: targetItem.supplierLocation
-            ? `Dibeli di ${targetItem.supplierLocation}. Tanggal: ${dateUsed}. Realisasi: Rp ${actualPrice.toLocaleString('id-ID')}. ${targetItem.notes || ''}`
-            : `Tanggal: ${dateUsed}. Realisasi: Rp ${actualPrice.toLocaleString('id-ID')}. ${targetItem.notes || ''}`,
+          notes: expenseNotes,
         };
 
-        setExpenses(prev => [newExpense, ...prev]);
+        setExpenses(prev => {
+          const exists = prev.some(e => e.id === detExpenseId);
+          return exists ? prev.map(e => (e.id === detExpenseId ? newExpense : e)) : [newExpense, ...prev];
+        });
         saveExpenseToFirestore(newExpense);
         newExpenseId = newExpense.id;
       }
@@ -2922,6 +2939,7 @@ export const WarungProvider: React.FC<{ children: ReactNode }> = ({ children }) 
       ...targetItem,
       actualPrice,
       shoppingDate: dateUsed,
+      notes: resolvedNotes,
       status: shouldMarkPurchased ? 'PURCHASED' : targetItem.status,
       purchasedAt: shouldMarkPurchased ? (targetItem.purchasedAt || new Date().toISOString()) : targetItem.purchasedAt,
       purchasedBy: shouldMarkPurchased ? (targetItem.purchasedBy || currentUser?.name || storeSettings.cashierName) : targetItem.purchasedBy,
@@ -2936,7 +2954,7 @@ export const WarungProvider: React.FC<{ children: ReactNode }> = ({ children }) 
     saveShoppingItemToFirestore(updatedShopping);
   }, [shoppingItems, expenses, currentUser, storeSettings, updateExpense]);
 
-  const archivePurchasedShoppingItems = useCallback((targetShoppingDate?: string, itemIds?: string[]): { success: boolean; count: number } => {
+  const archivePurchasedShoppingItems = useCallback((targetShoppingDate?: string, itemIds?: string[], recordToExpense: boolean = true): { success: boolean; count: number } => {
     const purchasedToArchive = shoppingItems.filter(s =>
       itemIds && itemIds.length > 0
         ? itemIds.includes(s.id) && !s.isArchived
@@ -2947,63 +2965,64 @@ export const WarungProvider: React.FC<{ children: ReactNode }> = ({ children }) 
     }
 
     const archiveDate = targetShoppingDate || new Date().toISOString().slice(0, 10);
+    const existingExpenseIds = new Set(expenses.map(e => e.id));
+    const newExpensesToAdd: Expense[] = [];
+    const updatedMap = new Map<string, ShoppingItem>();
 
-    setShoppingItems(prev => {
-      const updated = prev.map(s => {
-        const shouldArchive = itemIds && itemIds.length > 0
-          ? itemIds.includes(s.id) && !s.isArchived
-          : s.status === 'PURCHASED' && !s.isArchived;
+    purchasedToArchive.forEach(s => {
+      const finalDate = targetShoppingDate || s.shoppingDate || (s.purchasedAt ? s.purchasedAt.slice(0, 10) : archiveDate);
+      let newExpenseId = s.expenseId;
+      let isRecorded = s.isRecordedToExpense;
 
-        if (shouldArchive) {
-          const finalDate = targetShoppingDate || s.shoppingDate || (s.purchasedAt ? s.purchasedAt.slice(0, 10) : archiveDate);
-          let newExpenseId = s.expenseId;
-          let isRecorded = s.isRecordedToExpense;
-
-          // Automatically record to expenses if not already recorded
-          if (!isRecorded) {
-            const cost = s.actualPrice || s.estimatedPrice || 0;
-            if (cost > 0) {
-              const newExpense: Expense = {
-                id: 'exp-' + Date.now() + '-' + s.id,
-                title: `Belanja Bahan: ${s.name} (${s.quantity} ${s.unit || 'item'})`,
-                category: 'Belanja Bahan Baku',
-                amount: cost,
-                paymentMethod: 'TUNAI',
-                timestamp: s.purchasedAt || `${finalDate}T12:00:00.000Z`,
-                recipient: s.supplierLocation || undefined,
-                cashierName: s.purchasedBy || currentUser?.name || storeSettings.cashierName,
-                notes: s.notes || (s.supplierLocation ? `Dibeli di ${s.supplierLocation}` : undefined),
-              };
-              setExpenses(expList => [newExpense, ...expList]);
-              saveExpenseToFirestore(newExpense);
-              newExpenseId = newExpense.id;
-              isRecorded = true;
-            }
+      if (recordToExpense && !isRecorded) {
+        const cost = s.actualPrice || s.estimatedPrice || 0;
+        if (cost > 0) {
+          const detExpenseId = `exp-item-${s.id}`;
+          if (!existingExpenseIds.has(detExpenseId)) {
+            const newExpense: Expense = {
+              id: detExpenseId,
+              title: `Belanja Bahan: ${s.name} (${s.quantity} ${s.unit || 'item'})`,
+              category: 'Belanja Bahan Baku',
+              amount: cost,
+              paymentMethod: 'TUNAI',
+              timestamp: s.purchasedAt || `${finalDate}T12:00:00.000Z`,
+              recipient: s.supplierLocation || undefined,
+              cashierName: s.purchasedBy || currentUser?.name || storeSettings.cashierName,
+              notes: s.notes || (s.supplierLocation ? `Dibeli di ${s.supplierLocation}` : undefined),
+            };
+            newExpensesToAdd.push(newExpense);
+            existingExpenseIds.add(detExpenseId);
+            saveExpenseToFirestore(newExpense);
           }
-
-          const up: ShoppingItem = {
-            ...s,
-            status: 'PURCHASED',
-            isArchived: true,
-            shoppingDate: finalDate,
-            purchasedAt: s.purchasedAt || new Date().toISOString(),
-            expenseId: newExpenseId,
-            isRecordedToExpense: isRecorded,
-          };
-          saveShoppingItemToFirestore(up);
-          return up;
+          newExpenseId = detExpenseId;
+          isRecorded = true;
         }
-        return s;
-      });
-      return updated;
+      }
+
+      const up: ShoppingItem = {
+        ...s,
+        status: 'PURCHASED',
+        isArchived: true,
+        shoppingDate: finalDate,
+        purchasedAt: s.purchasedAt || new Date().toISOString(),
+        expenseId: newExpenseId,
+        isRecordedToExpense: isRecorded,
+      };
+      updatedMap.set(s.id, up);
+      saveShoppingItemToFirestore(up);
     });
 
+    if (newExpensesToAdd.length > 0) {
+      setExpenses(prev => [...newExpensesToAdd, ...prev]);
+    }
+
+    setShoppingItems(prev => prev.map(s => updatedMap.get(s.id) || s));
+
     return { success: true, count: purchasedToArchive.length };
-  }, [shoppingItems, currentUser, storeSettings]);
+  }, [shoppingItems, expenses, currentUser, storeSettings]);
 
   // Record ALL unrecorded items in shopping history into cash expenses
   const recordAllHistoryShoppingItemsToExpenses = useCallback((targetShoppingDate?: string): { success: boolean; count: number; totalAmount: number } => {
-    // Find all items in history or items that have actual price inputted
     const candidates = shoppingItems.filter(s => {
       const isHistoryOrHasActual = s.isArchived || s.status === 'PURCHASED' || (s.actualPrice !== undefined && s.actualPrice !== null && s.actualPrice > 0);
       if (!isHistoryOrHasActual) return false;
@@ -3017,85 +3036,82 @@ export const WarungProvider: React.FC<{ children: ReactNode }> = ({ children }) 
 
     let recordedCount = 0;
     let sumAmount = 0;
+    const existingExpenseIds = new Set(expenses.map(e => e.id));
+    const newExpenses: Expense[] = [];
     const updatedShoppingItemsMap = new Map<string, ShoppingItem>();
 
-    setExpenses(prevExpenses => {
-      const existingExpenseIds = new Set(prevExpenses.map(e => e.id));
-      const newExpenses: Expense[] = [];
+    candidates.forEach(s => {
+      const cost = s.actualPrice || s.estimatedPrice || 0;
+      if (cost <= 0) return;
 
-      candidates.forEach(s => {
-        const cost = s.actualPrice || s.estimatedPrice || 0;
-        if (cost <= 0) return;
-
-        // Check if already in expenses
-        if (s.expenseId && existingExpenseIds.has(s.expenseId)) {
-          if (!s.isRecordedToExpense) {
-            updatedShoppingItemsMap.set(s.id, { ...s, isRecordedToExpense: true });
-          }
-          return;
+      // Check if already in expenses by expenseId or deterministic id
+      const deterministicId = `exp-item-${s.id}`;
+      if ((s.expenseId && existingExpenseIds.has(s.expenseId)) || existingExpenseIds.has(deterministicId)) {
+        const matchedId = (s.expenseId && existingExpenseIds.has(s.expenseId)) ? s.expenseId : deterministicId;
+        if (!s.isRecordedToExpense || s.expenseId !== matchedId) {
+          const syncedItem: ShoppingItem = { ...s, isRecordedToExpense: true, expenseId: matchedId, status: 'PURCHASED' };
+          updatedShoppingItemsMap.set(s.id, syncedItem);
+          saveShoppingItemToFirestore(syncedItem);
         }
+        return;
+      }
 
-        const expenseDate = s.shoppingDate || (s.purchasedAt ? s.purchasedAt.slice(0, 10) : new Date().toISOString().slice(0, 10));
-        
-        // Check if an expense with the exact name, amount and date exists already
-        const matchingExpense = prevExpenses.find(e =>
-          e.category === 'Belanja Bahan Baku' &&
-          e.title.includes(s.name) &&
-          Math.abs(e.amount - cost) < 1 &&
-          e.timestamp.startsWith(expenseDate)
-        );
+      const expenseDate = s.shoppingDate || (s.purchasedAt ? s.purchasedAt.slice(0, 10) : new Date().toISOString().slice(0, 10));
 
-        if (matchingExpense) {
-          updatedShoppingItemsMap.set(s.id, { ...s, isRecordedToExpense: true, expenseId: matchingExpense.id });
-          return;
-        }
+      // Check if an expense with the exact name, amount and date exists already
+      const matchingExpense = expenses.find(e =>
+        e.category === 'Belanja Bahan Baku' &&
+        e.title.includes(s.name) &&
+        Math.abs(e.amount - cost) < 1 &&
+        e.timestamp.startsWith(expenseDate)
+      );
 
-        const expenseId = 'exp-hist-' + s.id + '-' + Date.now();
-        const newExp: Expense = {
-          id: expenseId,
-          title: `Belanja Bahan: ${s.name} (${s.quantity} ${s.unit || 'item'})`,
-          category: 'Belanja Bahan Baku',
-          amount: cost,
-          paymentMethod: 'TUNAI',
-          timestamp: s.purchasedAt || `${expenseDate}T12:00:00.000Z`,
-          recipient: s.supplierLocation || undefined,
-          cashierName: s.purchasedBy || currentUser?.name || storeSettings.cashierName,
-          notes: s.notes || (s.supplierLocation ? `Dibeli di ${s.supplierLocation}` : undefined),
-        };
+      if (matchingExpense) {
+        const syncedItem: ShoppingItem = { ...s, isRecordedToExpense: true, expenseId: matchingExpense.id, status: 'PURCHASED' };
+        updatedShoppingItemsMap.set(s.id, syncedItem);
+        saveShoppingItemToFirestore(syncedItem);
+        return;
+      }
 
-        newExpenses.push(newExp);
-        existingExpenseIds.add(expenseId);
-        saveExpenseToFirestore(newExp);
+      const newExp: Expense = {
+        id: deterministicId,
+        title: `Belanja Bahan: ${s.name} (${s.quantity} ${s.unit || 'item'})`,
+        category: 'Belanja Bahan Baku',
+        amount: cost,
+        paymentMethod: 'TUNAI',
+        timestamp: s.purchasedAt || `${expenseDate}T12:00:00.000Z`,
+        recipient: s.supplierLocation || undefined,
+        cashierName: s.purchasedBy || currentUser?.name || storeSettings.cashierName,
+        notes: s.notes || (s.supplierLocation ? `Dibeli di ${s.supplierLocation}` : undefined),
+      };
 
-        updatedShoppingItemsMap.set(s.id, {
-          ...s,
-          isRecordedToExpense: true,
-          expenseId: expenseId,
-          status: 'PURCHASED',
-        });
+      newExpenses.push(newExp);
+      existingExpenseIds.add(deterministicId);
+      saveExpenseToFirestore(newExp);
 
-        recordedCount++;
-        sumAmount += cost;
-      });
+      const updatedItem: ShoppingItem = {
+        ...s,
+        isRecordedToExpense: true,
+        expenseId: deterministicId,
+        status: 'PURCHASED',
+      };
+      updatedShoppingItemsMap.set(s.id, updatedItem);
+      saveShoppingItemToFirestore(updatedItem);
 
-      return [...newExpenses, ...prevExpenses];
+      recordedCount++;
+      sumAmount += cost;
     });
 
+    if (newExpenses.length > 0) {
+      setExpenses(prevExpenses => [...newExpenses, ...prevExpenses]);
+    }
+
     if (updatedShoppingItemsMap.size > 0) {
-      setShoppingItems(prev =>
-        prev.map(s => {
-          if (updatedShoppingItemsMap.has(s.id)) {
-            const up = updatedShoppingItemsMap.get(s.id)!;
-            saveShoppingItemToFirestore(up);
-            return up;
-          }
-          return s;
-        })
-      );
+      setShoppingItems(prev => prev.map(s => updatedShoppingItemsMap.get(s.id) || s));
     }
 
     return { success: true, count: recordedCount, totalAmount: sumAmount };
-  }, [shoppingItems, currentUser, storeSettings]);
+  }, [shoppingItems, expenses, currentUser, storeSettings]);
 
   // Record a single history item to expense
   const recordSingleHistoryShoppingItemToExpense = useCallback((

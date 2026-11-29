@@ -193,8 +193,10 @@ export const BookkeepingView: React.FC = () => {
       e = getLastMonthEnd();
       label = 'Bulan Lalu';
     } else if (periodOption === 'custom') {
-      s = new Date(customStartDate + 'T00:00:00');
-      e = new Date(customEndDate + 'T23:59:59.999');
+      const parsedStart = customStartDate ? new Date(customStartDate + 'T00:00:00') : getMonthStart();
+      const parsedEnd = customEndDate ? new Date(customEndDate + 'T23:59:59.999') : getTodayEnd();
+      s = isNaN(parsedStart.getTime()) ? getMonthStart() : parsedStart;
+      e = isNaN(parsedEnd.getTime()) ? getTodayEnd() : parsedEnd;
       label = `${formatDateOnly(s.toISOString())} s/d ${formatDateOnly(e.toISOString())}`;
     }
 
@@ -757,10 +759,18 @@ export const BookkeepingView: React.FC = () => {
                 <button
                   id="btn-copy-wa-bookkeeping"
                   onClick={() => {
+                    const totalCashReceipts =
+                      cashFlowData.operatingInflows.total +
+                      cashFlowData.financingInflows.total;
+                    const totalCashDisbursements =
+                      cashFlowData.operatingOutflows.total +
+                      cashFlowData.investingOutflows.total +
+                      cashFlowData.financingOutflows.total;
+
                     let text = `*RINGKASAN BUKU KAS - ${storeSettings.storeName.toUpperCase()}*\n`;
                     text += `Periode: ${periodLabel}\n`;
-                    text += `Total Pemasukan: ${formatRupiah(cashFlowData.cashReceipts)}\n`;
-                    text += `Total Pengeluaran: ${formatRupiah(cashFlowData.cashDisbursements)}\n`;
+                    text += `Total Pemasukan: ${formatRupiah(totalCashReceipts)}\n`;
+                    text += `Total Pengeluaran: ${formatRupiah(totalCashDisbursements)}\n`;
                     text += `Arus Kas Bersih: ${formatRupiah(cashFlowData.netCashChange)}\n\n`;
                     text += `_Dihasilkan oleh POS ${storeSettings.storeName}_`;
 
@@ -1570,7 +1580,11 @@ export const BookkeepingView: React.FC = () => {
                     }}
                     className="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 text-[11px] font-bold border border-amber-300 shadow-2xs transition cursor-pointer"
                   >
-                    Bulan Lalu (Okt 2026)
+                    Bulan Lalu ({(() => {
+                      const d = new Date();
+                      d.setMonth(d.getMonth() - 1);
+                      return d.toLocaleDateString('id-ID', { month: 'short', year: 'numeric' });
+                    })()})
                   </button>
                   <button
                     type="button"
@@ -1582,7 +1596,7 @@ export const BookkeepingView: React.FC = () => {
                     }}
                     className="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-700 text-[11px] font-semibold border border-slate-200 shadow-2xs transition cursor-pointer"
                   >
-                    Tahun 2026 Penuh
+                    Tahun {new Date().getFullYear()} Penuh
                   </button>
                 </div>
               </div>

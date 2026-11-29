@@ -370,10 +370,11 @@ export const ShoppingListManager: React.FC = () => {
   // Realization Handlers
   const handleOpenRealizeModal = (item: ShoppingItem, _defaultToEstimated?: boolean) => {
     setRealizeItem(item);
-    // Nominal Default yang terisi sesuai estimasi anggaran
-    const defaultPrice = (item.estimatedPrice && item.estimatedPrice > 0)
-      ? item.estimatedPrice
-      : (item.actualPrice !== undefined && item.actualPrice !== null && item.actualPrice > 0 ? item.actualPrice : '');
+    // Prioritaskan harga realisasi jika sudah ada, jika belum gunakan estimasi anggaran
+    const defaultPrice =
+      item.actualPrice !== undefined && item.actualPrice !== null && item.actualPrice > 0
+        ? item.actualPrice
+        : (item.estimatedPrice && item.estimatedPrice > 0 ? item.estimatedPrice : '');
     setRealizePrice(defaultPrice);
     setRealizeShoppingDate(item.shoppingDate || new Date().toISOString().slice(0, 10));
     setRealizePaymentMethod('TUNAI');
@@ -389,7 +390,7 @@ export const ShoppingListManager: React.FC = () => {
     const actualAmount = realizePrice !== '' ? parseRupiahInput(realizePrice) : (realizeItem.estimatedPrice || 0);
     const dateToUse = realizeShoppingDate || new Date().toISOString().slice(0, 10);
 
-    // Otomatisasi Terintegrasi Penuh:
+    // Otomatisasi Terintegrasi Penuh dalam satu panggilan atomik:
     // 1. Status otomatis Selesai Dibeli (PURCHASED)
     // 2. Pencatatan otomatis ke Buku Kas Pengeluaran (Belanja Bahan Baku)
     // 3. Simpan otomatis ke Riwayat / History Belanja
@@ -399,17 +400,8 @@ export const ShoppingListManager: React.FC = () => {
       paymentMethod: realizePaymentMethod,
       shoppingDate: dateToUse,
       archiveToHistory: true,
+      notes: realizeNotes.trim() || undefined,
     });
-
-    if (realizeNotes !== (realizeItem.notes || '') || dateToUse !== realizeItem.shoppingDate) {
-      updateShoppingItem(realizeItem.id, {
-        notes: realizeNotes.trim() || undefined,
-        shoppingDate: dateToUse,
-      });
-    }
-
-    // Pastikan item langsung diarsipkan ke riwayat belanja
-    archivePurchasedShoppingItems(dateToUse, [realizeItem.id]);
 
     setArchiveNotice(`✅ "${realizeItem.name}" berhasil direalisasikan (${formatRupiah(actualAmount)}), dicatat ke Buku Kas, & otomatis disimpan ke Riwayat!`);
     setTimeout(() => setArchiveNotice(null), 4000);
@@ -436,17 +428,7 @@ export const ShoppingListManager: React.FC = () => {
   const handleConfirmArchive = () => {
     if (archiveSelectedIds.length === 0) return;
 
-    // Optional: record unrecorded items to expenses
-    if (archiveRecordToExpense) {
-      archiveSelectedIds.forEach(id => {
-        const it = shoppingItems.find(s => s.id === id);
-        if (it && !it.isRecordedToExpense) {
-          recordShoppingItemAsExpense(id, it.actualPrice || it.estimatedPrice, 'TUNAI');
-        }
-      });
-    }
-
-    const res = archivePurchasedShoppingItems(archiveBatchDate, archiveSelectedIds);
+    const res = archivePurchasedShoppingItems(archiveBatchDate, archiveSelectedIds, archiveRecordToExpense);
     setShowArchiveModal(false);
     setArchiveNotice(`✅ Berhasil menyimpan ${res.count} catatan barang ke History Belanja tanggal ${archiveBatchDate}!`);
     setTimeout(() => setArchiveNotice(null), 4000);
