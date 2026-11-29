@@ -256,34 +256,34 @@ export const GeminiAiModal: React.FC<GeminiAiModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-3 sm:p-4 animate-in fade-in duration-150 overflow-y-auto cursor-pointer"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#131b2e]/50 backdrop-blur-xs p-3 sm:p-4 animate-in fade-in duration-150 overflow-y-auto cursor-pointer"
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full border border-slate-200 cursor-default my-auto max-h-[90vh] flex flex-col overflow-hidden"
+        className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full border border-[#c4c5d7]/40 cursor-default my-auto max-h-[90vh] flex flex-col overflow-hidden"
         onClick={e => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="p-4 bg-slate-900 text-white flex justify-between items-center shrink-0">
+        <div className="p-4 bg-[#0037b0] text-white flex justify-between items-center shrink-0">
           <div className="flex items-center gap-2.5">
-            <span className="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center shadow-xs">
+            <span className="w-8 h-8 rounded-lg bg-white/15 text-[#ffddb8] flex items-center justify-center shadow-xs">
               <Sparkles size={18} />
             </span>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="font-bold text-sm sm:text-base leading-tight">Asisten Warung Gemini AI</h3>
-                <span className="text-[10px] bg-amber-400/20 text-amber-300 font-mono font-bold px-1.5 py-0.2 rounded border border-amber-400/30">
+                <h3 className="font-display font-bold text-sm sm:text-base leading-tight">Asisten Warung Gemini AI</h3>
+                <span className="text-[10px] bg-white/15 text-[#ffddb8] font-mono font-bold px-1.5 py-0.2 rounded border border-white/20">
                   Gemini 3.8
                 </span>
               </div>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-[#cad3ff]">
                 Konsultasi bisnis, draf promo WhatsApp, dan optimasi operasional warung
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition"
+            className="p-1.5 text-white/80 hover:text-white rounded-lg hover:bg-white/15 transition cursor-pointer"
             title="Tutup"
           >
             <X size={18} />
@@ -291,13 +291,13 @@ export const GeminiAiModal: React.FC<GeminiAiModalProps> = ({
         </div>
 
         {/* Tab Selection */}
-        <div className="flex border-b border-slate-200 bg-slate-50 px-3 py-2 gap-1.5 overflow-x-auto shrink-0 scrollbar-none">
+        <div className="flex border-b border-[#c4c5d7]/30 bg-[#f2f3ff] px-3 py-2 gap-1.5 overflow-x-auto shrink-0 scrollbar-none">
           <button
             onClick={() => setActiveTab('chat')}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition whitespace-nowrap cursor-pointer ${
               activeTab === 'chat'
-                ? 'bg-slate-900 text-white shadow-xs'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
+                ? 'bg-[#1d4ed8] text-white shadow-xs'
+                : 'text-[#434655] hover:text-[#131b2e] hover:bg-[#e2e7ff]'
             }`}
           >
             <MessageCircle size={14} />
@@ -310,8 +310,8 @@ export const GeminiAiModal: React.FC<GeminiAiModalProps> = ({
             }}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition whitespace-nowrap cursor-pointer ${
               activeTab === 'promo'
-                ? 'bg-slate-900 text-white shadow-xs'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
+                ? 'bg-[#1d4ed8] text-white shadow-xs'
+                : 'text-[#434655] hover:text-[#131b2e] hover:bg-[#e2e7ff]'
             }`}
           >
             <Sparkles size={14} />
@@ -324,8 +324,8 @@ export const GeminiAiModal: React.FC<GeminiAiModalProps> = ({
             }}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition whitespace-nowrap cursor-pointer ${
               activeTab === 'analytics'
-                ? 'bg-slate-900 text-white shadow-xs'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
+                ? 'bg-[#1d4ed8] text-white shadow-xs'
+                : 'text-[#434655] hover:text-[#131b2e] hover:bg-[#e2e7ff]'
             }`}
           >
             <TrendingUp size={14} />
@@ -338,8 +338,8 @@ export const GeminiAiModal: React.FC<GeminiAiModalProps> = ({
             }}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition whitespace-nowrap cursor-pointer ${
               activeTab === 'shopping'
-                ? 'bg-slate-900 text-white shadow-xs'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
+                ? 'bg-[#1d4ed8] text-white shadow-xs'
+                : 'text-[#434655] hover:text-[#131b2e] hover:bg-[#e2e7ff]'
             }`}
           >
             <ShoppingBag size={14} />

@@ -106,21 +106,21 @@ export const ExpensesView: React.FC = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto p-3 sm:p-5 space-y-5">
+    <div className="max-w-[1440px] mx-auto px-3 sm:px-6 py-4 sm:py-5 space-y-5">
       
       {/* Header */}
-      <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white p-4 sm:p-5 rounded-2xl border border-[#c4c5d7]/30 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="w-8 h-8 rounded-lg bg-red-100 text-red-700 flex items-center justify-center font-bold">
+            <span className="w-8 h-8 rounded-lg bg-[#ffdad6] text-[#93000a] flex items-center justify-center font-bold">
               💸
             </span>
-            <h2 className="text-base sm:text-lg font-bold text-slate-900">
-              Pencatatan Pengeluaran & Beban Warung
+            <h2 className="font-display text-base sm:text-lg font-bold text-[#131b2e]">
+              Pencatatan Pengeluaran &amp; Beban Warung
             </h2>
           </div>
-          <p className="text-xs text-slate-500 mt-1">
-            Total Pengeluaran: <span className="font-bold text-red-700 font-mono">{formatRupiah(totalExpense)}</span>
+          <p className="text-xs text-[#434655] mt-1">
+            Total Pengeluaran: <span className="font-bold text-[#ba1a1a] tabular-nums">{formatRupiah(totalExpense)}</span>
           </p>
         </div>
 
@@ -128,9 +128,9 @@ export const ExpensesView: React.FC = () => {
           <button
             id="export-expenses-excel-btn"
             onClick={() => exportExpensesToExcel(filteredExpenses, storeSettings)}
-            className="px-3.5 py-2 bg-emerald-50 text-emerald-800 border border-emerald-300 hover:bg-emerald-100 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-xs transition"
+            className="px-3.5 py-2 bg-[#f2f3ff] text-[#131b2e] hover:bg-[#e2e7ff] rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-2xs transition cursor-pointer"
           >
-            <FileSpreadsheet size={15} className="text-emerald-700" />
+            <FileSpreadsheet size={15} className="text-[#004f35]" />
             <span>Ekspor Excel</span>
           </button>
 
@@ -142,7 +142,7 @@ export const ExpensesView: React.FC = () => {
               setExpenseTime(`${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`);
               setShowAddModal(true);
             }}
-            className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-xs transition"
+            className="px-4 py-2 bg-[#ba1a1a] hover:bg-[#93000a] text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-xs transition cursor-pointer"
           >
             <Plus size={16} />
             <span>Catat Pengeluaran Baru</span>
@@ -153,9 +153,9 @@ export const ExpensesView: React.FC = () => {
       {/* Category Overview Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {EXPENSE_CATEGORIES.slice(0, 4).map(cat => (
-          <div key={cat} className="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs">
-            <span className="text-[11px] text-slate-500 font-medium line-clamp-1">{cat}</span>
-            <h4 className="text-sm font-bold text-slate-900 font-mono mt-1">
+          <div key={cat} className="bg-white p-3.5 rounded-2xl border border-[#c4c5d7]/30 shadow-sm">
+            <span className="text-[11px] text-[#434655] font-medium line-clamp-1">{cat}</span>
+            <h4 className="text-sm font-bold text-[#131b2e] tabular-nums mt-1">
               {formatRupiah(categoryTotals[cat] || 0)}
             </h4>
           </div>
@@ -163,16 +163,16 @@ export const ExpensesView: React.FC = () => {
       </div>
 
       {/* Filter & Search Bar */}
-      <div className="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs flex flex-col sm:flex-row items-center gap-3">
+      <div className="bg-white p-3.5 rounded-2xl border border-[#c4c5d7]/30 shadow-sm flex flex-col sm:flex-row items-center gap-3">
         <div className="relative flex-1 w-full">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#747686]" size={16} />
           <input
             id="expense-search-input"
             type="text"
             placeholder="Cari pengeluaran, toko tujuan, catatan..."
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:ring-2 focus:ring-emerald-500"
+            className="w-full pl-10 pr-4 py-2 bg-[#f2f3ff] border border-[#c4c5d7]/50 rounded-xl text-xs text-[#131b2e] focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#1d4ed8]"
           />
         </div>
 
@@ -180,7 +180,7 @@ export const ExpensesView: React.FC = () => {
           id="expense-category-filter"
           value={selectedCategory}
           onChange={e => setSelectedCategory(e.target.value as any)}
-          className="w-full sm:w-64 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 font-medium"
+          className="w-full sm:w-64 px-3 py-2 bg-[#f2f3ff] border border-[#c4c5d7]/50 rounded-xl text-xs text-[#131b2e] font-medium focus:outline-hidden focus:ring-2 focus:ring-[#1d4ed8]"
         >
           <option value="ALL">Semua Kategori Pengeluaran</option>
           {EXPENSE_CATEGORIES.map(cat => (
@@ -192,12 +192,12 @@ export const ExpensesView: React.FC = () => {
       </div>
 
       {/* Expenses Table */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+      <div className="bg-white rounded-2xl border border-[#c4c5d7]/30 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-left">
-            <thead className="bg-slate-900 text-white uppercase text-[10px] tracking-wider font-semibold">
+            <thead className="bg-[#f2f3ff] border-b border-[#c4c5d7]/40 text-[#434655] uppercase text-[10px] tracking-wider font-semibold">
               <tr>
-                <th className="px-4 py-3">Tanggal & Waktu</th>
+                <th className="px-4 py-3">Tanggal &amp; Waktu</th>
                 <th className="px-4 py-3">Keperluan / Judul</th>
                 <th className="px-4 py-3">Kategori</th>
                 <th className="px-4 py-3">Penerima / Toko</th>
@@ -206,9 +206,9 @@ export const ExpensesView: React.FC = () => {
                 <th className="px-4 py-3 text-center">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-[#c4c5d7]/25">
               {filteredExpenses.map(exp => (
-                <tr key={exp.id} className="hover:bg-slate-50 transition">
+                <tr key={exp.id} className="hover:bg-[#f2f3ff]/60 transition">
                   <td className="px-4 py-3 whitespace-nowrap text-slate-500 font-mono">
                     {formatDate(exp.timestamp)}
                   </td>
@@ -261,11 +261,11 @@ export const ExpensesView: React.FC = () => {
 
       {/* Add Expense Modal */}
       {showAddModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto">
-          <div className="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden border border-slate-200 my-auto max-h-[90vh] flex flex-col">
-            <div className="p-4 bg-slate-900 text-white flex justify-between items-center shrink-0">
-              <h3 className="font-bold text-sm">Catat Pengeluaran Baru</h3>
-              <button onClick={() => setShowAddModal(false)} className="text-slate-400 hover:text-white">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#131b2e]/50 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto">
+          <div className="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden border border-[#c4c5d7]/40 my-auto max-h-[90vh] flex flex-col">
+            <div className="p-4 bg-[#0037b0] text-white flex justify-between items-center shrink-0">
+              <h3 className="font-display font-bold text-sm">Catat Pengeluaran Baru</h3>
+              <button onClick={() => setShowAddModal(false)} className="text-white/80 hover:text-white cursor-pointer">
                 <X size={18} />
               </button>
             </div>

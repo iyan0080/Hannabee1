@@ -217,7 +217,7 @@ function MainApp() {
   };
 
   const handleToggleSidebar = () => {
-    if (window.innerWidth < 1024) {
+    if (window.innerWidth < 768) {
       setMobileMenuOpen(prev => !prev);
     } else {
       setSidebarCollapsed(prev => !prev);
@@ -259,7 +259,7 @@ function MainApp() {
       <div
         id="main-layout-wrapper"
         className={`flex-1 min-w-0 min-h-screen flex flex-col bg-[#faf8ff] transition-all duration-200 ${
-          sidebarCollapsed ? 'lg:pl-0' : 'lg:pl-64'
+          sidebarCollapsed ? 'md:pl-0' : 'md:pl-64'
         }`}
       >
         {/* Top Sticky Header */}
@@ -369,7 +369,7 @@ function MainApp() {
         </header>
 
         {/* Main Viewport */}
-        <main className="flex-1 w-full bg-[#faf8ff] pb-20 sm:pb-4">
+        <main className="flex-1 w-full bg-[#faf8ff] pb-20 md:pb-4">
           {activeTab === 'pos' && <POSView />}
           {activeTab === 'shopping' && <ShoppingListManager />}
           {activeTab === 'bookkeeping' && (
@@ -388,7 +388,7 @@ function MainApp() {
       {/* Mobile Bottom Navigation Bar */}
       <nav
         aria-label="Navigasi Bawah Mobile"
-        className="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#faf8ff]/95 backdrop-blur-md border-t border-[#c4c5d7]/40 px-2 py-1.5 flex items-center justify-around no-print shadow-lg"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#faf8ff]/95 backdrop-blur-md border-t border-[#c4c5d7]/40 px-2 py-1.5 flex items-center justify-around no-print shadow-lg"
       >
         <button
           id="mobile-bottom-nav-pos"

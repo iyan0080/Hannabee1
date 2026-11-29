@@ -220,20 +220,20 @@ export const CategoryManagementView: React.FC<CategoryManagementViewProps> = ({ 
   return (
     <div className="space-y-6">
       {/* Top Banner & Header */}
-      <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-white p-5 rounded-2xl border border-[#c4c5d7]/30 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-200 flex items-center justify-center text-amber-600">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-[#ffddb8] text-[#2a1700] flex items-center justify-center shrink-0">
               <FolderTree size={22} />
             </div>
             <div>
-              <h2 className="text-xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
+              <h2 className="font-display text-lg sm:text-xl font-bold text-[#131b2e] tracking-tight flex items-center gap-2 flex-wrap">
                 <span>Manajemen Kategori Barang</span>
-                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">
+                <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#eaedff] text-[#0037b0] tabular-nums">
                   {categories.length} Kategori
                 </span>
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-[#434655] mt-0.5">
                 Kelola kategori untuk mengelompokkan menu kasir POS, katalog produk, dan laporan penjualan
               </p>
             </div>
@@ -244,9 +244,9 @@ export const CategoryManagementView: React.FC<CategoryManagementViewProps> = ({ 
           {onBackToMenu && (
             <button
               onClick={onBackToMenu}
-              className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 flex items-center gap-1.5 transition-all"
+              className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#eaedff] hover:bg-[#e2e7ff] text-[#131b2e] flex items-center gap-1.5 transition-all cursor-pointer"
             >
-              <Boxes size={14} />
+              <Boxes size={14} className="text-[#0037b0]" />
               <span>Lihat Katalog Produk</span>
             </button>
           )}

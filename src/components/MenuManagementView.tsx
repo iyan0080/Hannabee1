@@ -197,23 +197,23 @@ export const MenuManagementView: React.FC = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto p-3 sm:p-5 space-y-5">
+    <div className="max-w-[1440px] mx-auto px-3 sm:px-6 py-4 sm:py-5 space-y-5">
       
       {/* SubTab Switcher: Katalog vs Kategori */}
-      <div className="flex items-center gap-2 p-1.5 bg-slate-100/90 rounded-2xl w-fit border border-slate-200">
+      <div className="flex items-center gap-1.5 p-1.5 bg-[#f2f3ff] rounded-2xl w-fit border border-[#c4c5d7]/40">
         <button
           id="btn-subtab-catalog"
           type="button"
           onClick={() => setActiveSubTab('CATALOG')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all ${
+          className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer ${
             activeSubTab === 'CATALOG'
-              ? 'bg-white text-slate-900 shadow-xs'
-              : 'text-slate-600 hover:text-slate-900'
+              ? 'bg-[#1d4ed8] text-white shadow-xs'
+              : 'text-[#434655] hover:text-[#131b2e] hover:bg-[#e2e7ff]'
           }`}
         >
           <Package size={15} />
-          <span>Katalog Menu & Produk</span>
-          <span className="px-1.5 py-0.5 rounded-md text-[10px] bg-slate-200 text-slate-700 font-bold">
+          <span>Katalog Menu &amp; Produk</span>
+          <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold tabular-nums ${activeSubTab === 'CATALOG' ? 'bg-white/20 text-white' : 'bg-[#eaedff] text-[#131b2e]'}`}>
             {products.length}
           </span>
         </button>
@@ -222,15 +222,15 @@ export const MenuManagementView: React.FC = () => {
           id="btn-subtab-categories"
           type="button"
           onClick={() => setActiveSubTab('CATEGORIES')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all ${
+          className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer ${
             activeSubTab === 'CATEGORIES'
-              ? 'bg-amber-600 text-white shadow-xs'
-              : 'text-slate-600 hover:text-amber-700'
+              ? 'bg-[#1d4ed8] text-white shadow-xs'
+              : 'text-[#434655] hover:text-[#131b2e] hover:bg-[#e2e7ff]'
           }`}
         >
-          <FolderTree size={15} className={activeSubTab === 'CATEGORIES' ? 'text-white' : 'text-amber-600'} />
+          <FolderTree size={15} />
           <span>Kelola Kategori Barang</span>
-          <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-bold ${activeSubTab === 'CATEGORIES' ? 'bg-amber-700 text-white' : 'bg-amber-100 text-amber-800'}`}>
+          <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold tabular-nums ${activeSubTab === 'CATEGORIES' ? 'bg-white/20 text-white' : 'bg-[#ffddb8] text-[#2a1700]'}`}>
             {categories.length}
           </span>
         </button>
@@ -241,17 +241,17 @@ export const MenuManagementView: React.FC = () => {
       ) : (
         <>
           {/* Header */}
-          <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="bg-white p-4 sm:p-5 rounded-2xl border border-[#c4c5d7]/30 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2">
-                <span className="w-8 h-8 rounded-lg bg-blue-100 text-blue-800 flex items-center justify-center font-bold">
+                <span className="w-8 h-8 rounded-lg bg-[#dce1ff] text-[#0037b0] flex items-center justify-center font-bold">
                   📋
                 </span>
-                <h2 className="text-base sm:text-lg font-bold text-slate-900">
-                  Katalog Menu & Varian Produk
+                <h2 className="font-display text-base sm:text-lg font-bold text-[#131b2e]">
+                  Katalog Menu &amp; Varian Produk
                 </h2>
               </div>
-              <p className="text-xs text-slate-500 mt-1">
+              <p className="text-xs text-[#434655] mt-1">
                 Kelola foto menu (maks 1MB), arsipkan menu tidak tersedia, HPP modal, opsi varian tambahan harga, dan stok barang.
               </p>
             </div>
@@ -261,9 +261,9 @@ export const MenuManagementView: React.FC = () => {
                 id="btn-switch-to-categories"
                 type="button"
                 onClick={() => setActiveSubTab('CATEGORIES')}
-                className="px-3.5 py-2 bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-xs transition"
+                className="px-3.5 py-2 bg-[#ffddb8]/70 text-[#2a1700] hover:bg-[#ffddb8] rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-2xs transition cursor-pointer"
               >
-                <FolderTree size={15} className="text-amber-600" />
+                <FolderTree size={15} className="text-[#855300]" />
                 <span>Kelola Kategori ({categories.length})</span>
               </button>
 
@@ -271,9 +271,9 @@ export const MenuManagementView: React.FC = () => {
                 id="export-menu-excel-btn"
                 type="button"
                 onClick={() => exportProductsToExcel(filteredProducts, storeSettings)}
-                className="px-3.5 py-2 bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-xs transition"
+                className="px-3.5 py-2 bg-[#eaedff] text-[#131b2e] hover:bg-[#e2e7ff] rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-2xs transition cursor-pointer"
               >
-                <FileSpreadsheet size={15} className="text-slate-600" />
+                <FileSpreadsheet size={15} className="text-[#004f35]" />
                 <span>Ekspor Excel</span>
               </button>
 
@@ -281,7 +281,7 @@ export const MenuManagementView: React.FC = () => {
                 id="open-add-product-modal-btn"
                 type="button"
                 onClick={openAddModal}
-                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-xs transition"
+                className="px-4 py-2 bg-[#1d4ed8] hover:bg-[#0037b0] text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-xs transition cursor-pointer"
               >
                 <Plus size={16} />
                 <span>+ Tambah Menu / Produk</span>
@@ -289,79 +289,79 @@ export const MenuManagementView: React.FC = () => {
             </div>
           </div>
 
-      {/* Status Filter Tabs (Semua Aktif, Tersedia, Habis, Diarsipkan) */}
+      {/* Status Filter Tabs */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
         <button
           onClick={() => setStatusFilter('ALL_ACTIVE')}
-          className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition flex items-center gap-1.5 ${
+          className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer ${
             statusFilter === 'ALL_ACTIVE'
-              ? 'bg-slate-900 text-white shadow-xs'
-              : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
+              ? 'bg-[#1d4ed8] text-white shadow-xs'
+              : 'bg-white text-[#434655] hover:bg-[#eaedff] border border-[#c4c5d7]/40'
           }`}
         >
           <span>Semua Menu Aktif</span>
-          <span className={`px-1.5 py-0.2 rounded-md text-[10px] font-bold ${statusFilter === 'ALL_ACTIVE' ? 'bg-slate-700 text-white' : 'bg-slate-100 text-slate-600'}`}>
+          <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold tabular-nums ${statusFilter === 'ALL_ACTIVE' ? 'bg-white/20 text-white' : 'bg-[#f2f3ff] text-[#131b2e]'}`}>
             {activeProducts.length}
           </span>
         </button>
 
         <button
           onClick={() => setStatusFilter('AVAILABLE')}
-          className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition flex items-center gap-1.5 ${
+          className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer ${
             statusFilter === 'AVAILABLE'
-              ? 'bg-emerald-600 text-white shadow-xs'
-              : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
+              ? 'bg-[#006a48] text-white shadow-xs'
+              : 'bg-white text-[#434655] hover:bg-[#eaedff] border border-[#c4c5d7]/40'
           }`}
         >
-          <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span className="w-2 h-2 rounded-full bg-[#4edea3]"></span>
           <span>Tersedia di Kasir</span>
-          <span className={`px-1.5 py-0.2 rounded-md text-[10px] font-bold ${statusFilter === 'AVAILABLE' ? 'bg-emerald-700 text-white' : 'bg-emerald-50 text-emerald-700'}`}>
+          <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold tabular-nums ${statusFilter === 'AVAILABLE' ? 'bg-white/20 text-white' : 'bg-[#006a48]/10 text-[#004f35]'}`}>
             {availableProducts.length}
           </span>
         </button>
 
         <button
           onClick={() => setStatusFilter('UNAVAILABLE')}
-          className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition flex items-center gap-1.5 ${
+          className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer ${
             statusFilter === 'UNAVAILABLE'
-              ? 'bg-amber-600 text-white shadow-xs'
-              : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
+              ? 'bg-[#855300] text-white shadow-xs'
+              : 'bg-white text-[#434655] hover:bg-[#eaedff] border border-[#c4c5d7]/40'
           }`}
         >
-          <span className="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span className="w-2 h-2 rounded-full bg-[#fea619]"></span>
           <span>Habis / Kosong</span>
-          <span className={`px-1.5 py-0.2 rounded-md text-[10px] font-bold ${statusFilter === 'UNAVAILABLE' ? 'bg-amber-700 text-white' : 'bg-amber-50 text-amber-700'}`}>
+          <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold tabular-nums ${statusFilter === 'UNAVAILABLE' ? 'bg-white/20 text-white' : 'bg-[#ffddb8] text-[#2a1700]'}`}>
             {unavailableProducts.length}
           </span>
         </button>
 
         <button
           onClick={() => setStatusFilter('ARCHIVED')}
-          className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition flex items-center gap-1.5 ${
+          className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer ${
             statusFilter === 'ARCHIVED'
-              ? 'bg-purple-700 text-white shadow-xs'
-              : 'bg-white text-purple-700 hover:bg-purple-50 border border-purple-200'
+              ? 'bg-[#0037b0] text-white shadow-xs'
+              : 'bg-white text-[#0037b0] hover:bg-[#eaedff] border border-[#c4c5d7]/40'
           }`}
         >
           <FolderArchive size={14} />
           <span>📁 Menu Diarsipkan</span>
-          <span className={`px-1.5 py-0.2 rounded-md text-[10px] font-bold ${statusFilter === 'ARCHIVED' ? 'bg-purple-900 text-white' : 'bg-purple-100 text-purple-800'}`}>
+          <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold tabular-nums ${statusFilter === 'ARCHIVED' ? 'bg-white/20 text-white' : 'bg-[#dce1ff] text-[#0037b0]'}`}>
             {archivedProducts.length}
           </span>
         </button>
       </div>
 
       {/* Filter & Search Bar */}
-      <div className="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs flex flex-col sm:flex-row items-center gap-3">
+      <div className="bg-white p-3.5 rounded-2xl border border-[#c4c5d7]/30 shadow-sm flex flex-col sm:flex-row items-center gap-3">
         <div className="relative flex-1 w-full">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#747686]" size={16} />
           <input
             id="menu-search-input"
             type="text"
             placeholder="Cari nama menu, minuman, sembako..."
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:ring-2 focus:ring-blue-500"
+            className="w-full pl-10 pr-4 py-2 bg-[#f2f3ff] border border-[#c4c5d7]/50 rounded-xl text-xs text-[#131b2e] focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#1d4ed8]"
           />
         </div>
 
@@ -369,7 +369,7 @@ export const MenuManagementView: React.FC = () => {
           id="menu-category-filter"
           value={selectedCategory}
           onChange={e => setSelectedCategory(e.target.value)}
-          className="w-full sm:w-64 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 font-medium"
+          className="w-full sm:w-64 px-3 py-2 bg-[#f2f3ff] border border-[#c4c5d7]/50 rounded-xl text-xs text-[#131b2e] font-medium focus:outline-hidden focus:ring-2 focus:ring-[#1d4ed8]"
         >
           <option value="ALL">Semua Kategori ({categories.length})</option>
           {categories.map(cat => (

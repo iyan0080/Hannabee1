@@ -154,7 +154,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <>
-      {/* Collapsible Sidebar (Light Tonal Surface matching design system) */}
+      {/* Collapsible Sidebar (Tablet & Desktop md+, Drawer on Mobile) */}
       <aside
         id="app-sidebar"
         className={`fixed inset-y-0 left-0 w-64 bg-[#f2f3ff] text-[#131b2e] shadow-[0_1px_8px_rgba(0,0,0,0.06)] border-r border-[#c4c5d7]/40 z-50 flex flex-col justify-between p-3 transition-transform duration-200 ease-out no-print ${
@@ -162,7 +162,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             ? 'translate-x-0'
             : sidebarCollapsed
             ? '-translate-x-full'
-            : '-translate-x-full lg:translate-x-0'
+            : '-translate-x-full md:translate-x-0'
         }`}
       >
         {/* Top Brand + Navigation */}
@@ -177,19 +177,21 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <span className="font-display font-semibold text-base text-[#131b2e] truncate leading-tight">
                   {storeSettings.storeName ? `${storeSettings.storeName} POS` : 'HannaBee POS'}
                 </span>
-                <span className="text-[11px] font-semibold text-[#684000] truncate">
-                  Warung Mandiri
-                </span>
+                <div className="flex items-center mt-0.5">
+                  <span className="inline-flex items-center px-1.5 py-0.5 rounded-full bg-[#ffddb8] text-[#2a1700] text-[10px] font-semibold uppercase tracking-wider">
+                    Warung Mandiri
+                  </span>
+                </div>
               </div>
             </div>
 
-            {/* Desktop Collapse Button */}
+            {/* Tablet & Desktop Collapse Button */}
             <button
               id="btn-sidebar-collapse"
               type="button"
               onClick={() => setSidebarCollapsed(true)}
               title="Sembunyikan Sidebar"
-              className="hidden lg:flex w-8 h-8 rounded-lg bg-[#eaedff] hover:bg-[#e2e7ff] text-[#434655] items-center justify-center transition-colors shrink-0 cursor-pointer"
+              className="hidden md:flex w-8 h-8 rounded-lg bg-[#eaedff] hover:bg-[#e2e7ff] text-[#434655] items-center justify-center transition-colors shrink-0 cursor-pointer"
             >
               <PanelLeftClose size={18} />
             </button>
@@ -200,64 +202,67 @@ export const Navbar: React.FC<NavbarProps> = ({
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
                 title="Tutup Menu"
-                className="lg:hidden w-8 h-8 rounded-lg bg-[#eaedff] hover:bg-[#e2e7ff] text-[#434655] flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+                className="md:hidden w-8 h-8 rounded-lg bg-[#eaedff] hover:bg-[#e2e7ff] text-[#434655] flex items-center justify-center transition-colors shrink-0 cursor-pointer"
               >
                 <X size={18} />
               </button>
             )}
           </div>
 
-          {/* Navigation Sections */}
-          <nav className="flex-1 overflow-y-auto space-y-4 pr-0.5">
-            {navSections.map((sec, idx) => (
-              <div key={idx} className="space-y-1">
-                <p className="px-3 text-[10px] font-semibold tracking-wider text-[#747686]">
-                  {sec.sectionTitle}
-                </p>
-                {sec.items.map(item => {
-                  const isActive = activeTab === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      id={`sidebar-nav-${item.id}`}
-                      type="button"
-                      aria-current={isActive ? 'page' : undefined}
-                      onClick={() => handleNavClick(item.id)}
-                      className={`w-full flex items-center justify-between px-3 py-2 rounded-xl transition-all min-h-[44px] text-left cursor-pointer ${
-                        isActive
-                          ? 'bg-[#1d4ed8] text-white font-semibold shadow-sm'
-                          : 'text-[#434655] hover:bg-[#e2e7ff] hover:text-[#131b2e] font-medium'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <span className={`shrink-0 ${isActive ? 'text-white' : 'text-[#434655]'}`}>
-                          {item.icon}
-                        </span>
-                        <span className="text-sm truncate whitespace-nowrap">{item.label}</span>
-                      </div>
+          {/* Navigation List */}
+          <nav className="flex-1 overflow-y-auto space-y-1 pr-0.5">
+            {navSections.flatMap((sec, secIdx) => [
+              ...(secIdx > 0
+                ? [
+                    <div
+                      key={`div-${secIdx}`}
+                      className="my-2 border-t border-[#c4c5d7]/35 mx-2"
+                    />,
+                  ]
+                : []),
+              ...sec.items.map(item => {
+                const isActive = activeTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    id={`sidebar-nav-${item.id}`}
+                    type="button"
+                    aria-current={isActive ? 'page' : undefined}
+                    onClick={() => handleNavClick(item.id)}
+                    className={`w-full flex items-center justify-between px-3 py-2 rounded-xl transition-all min-h-[44px] text-left cursor-pointer ${
+                      isActive
+                        ? 'bg-[#1d4ed8] text-white font-semibold shadow-sm'
+                        : 'text-[#434655] hover:bg-[#e2e7ff] hover:text-[#131b2e] font-medium'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className={`shrink-0 ${isActive ? 'text-white' : 'text-[#434655]'}`}>
+                        {item.icon}
+                      </span>
+                      <span className="text-sm truncate whitespace-nowrap">{item.label}</span>
+                    </div>
 
-                      {item.badge ? (
-                        <span
-                          className={`px-2 py-0.5 rounded-full text-[11px] font-semibold tabular-nums shrink-0 ${
-                            isActive
-                              ? 'bg-white/20 text-white'
-                              : item.badgeTone === 'amber'
-                              ? 'bg-[#fea619] text-[#2a1700]'
-                              : item.badgeTone === 'error'
-                              ? 'bg-[#ffdad6] text-[#93000a]'
-                              : 'bg-[#eaedff] text-[#434655]'
-                          }`}
-                        >
-                          {item.badge}
-                        </span>
-                      ) : item.liveDot ? (
-                        <span className="w-2 h-2 rounded-full bg-[#4edea3] shrink-0" />
-                      ) : null}
-                    </button>
-                  );
-                })}
-              </div>
-            ))}
+                    {item.badge ? (
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[11px] font-semibold tabular-nums shrink-0 ${
+                          isActive
+                            ? 'bg-white/20 text-white'
+                            : item.badgeTone === 'amber'
+                            ? 'bg-[#fea619] text-[#684000] font-bold'
+                            : item.badgeTone === 'error'
+                            ? 'bg-[#ffdad6] text-[#93000a] font-bold'
+                            : 'bg-[#eaedff] text-[#434655]'
+                        }`}
+                      >
+                        {item.badge}
+                      </span>
+                    ) : item.liveDot ? (
+                      <span className="w-2 h-2 rounded-full bg-[#4edea3] shrink-0" />
+                    ) : null}
+                  </button>
+                );
+              }),
+            ])}
           </nav>
         </div>
 
@@ -351,7 +356,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       {mobileMenuOpen && (
         <div
           onClick={() => setMobileMenuOpen(false)}
-          className="fixed inset-0 bg-[#131b2e]/40 backdrop-blur-xs z-40 lg:hidden"
+          className="fixed inset-0 bg-[#131b2e]/40 backdrop-blur-xs z-40 md:hidden"
         />
       )}
     </>

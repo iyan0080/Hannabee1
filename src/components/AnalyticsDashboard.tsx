@@ -294,18 +294,18 @@ export const AnalyticsDashboard: React.FC = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto p-3 sm:p-5 space-y-5">
+    <div className="max-w-[1440px] mx-auto px-3 sm:px-6 py-4 sm:py-5 space-y-5">
       
       {/* Date Period Filter Selector Bar */}
-      <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+      <div className="bg-white p-4 rounded-2xl border border-[#c4c5d7]/30 shadow-sm space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <span className="w-8 h-8 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center font-bold">
-              <CalendarRange size={16} />
+          <div className="flex items-center gap-2.5">
+            <span className="w-9 h-9 rounded-xl bg-[#eaedff] text-[#0037b0] flex items-center justify-center font-bold">
+              <CalendarRange size={17} />
             </span>
             <div>
-              <h3 className="font-bold text-sm text-slate-900">Periode Analitik Penjualan</h3>
-              <p className="text-xs text-slate-500 font-medium">{periodLabel}</p>
+              <h3 className="font-display font-bold text-sm text-[#131b2e]">Periode Analitik Penjualan</h3>
+              <p className="text-xs text-[#434655] font-medium tabular-nums">{periodLabel}</p>
             </div>
           </div>
 
@@ -314,10 +314,10 @@ export const AnalyticsDashboard: React.FC = () => {
             <button
               id="analytics-period-today"
               onClick={() => setPeriodType('TODAY')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
                 periodType === 'TODAY'
-                  ? 'bg-blue-600 text-white shadow-2xs'
-                  : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+                  ? 'bg-[#1d4ed8] text-white shadow-2xs'
+                  : 'bg-[#f2f3ff] hover:bg-[#e2e7ff] text-[#434655] hover:text-[#131b2e]'
               }`}
             >
               Hari Ini
@@ -326,10 +326,10 @@ export const AnalyticsDashboard: React.FC = () => {
             <button
               id="analytics-period-7days"
               onClick={() => setPeriodType('7_DAYS')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
                 periodType === '7_DAYS'
-                  ? 'bg-blue-600 text-white shadow-2xs'
-                  : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+                  ? 'bg-[#1d4ed8] text-white shadow-2xs'
+                  : 'bg-[#f2f3ff] hover:bg-[#e2e7ff] text-[#434655] hover:text-[#131b2e]'
               }`}
             >
               7 Hari Terakhir
@@ -338,10 +338,10 @@ export const AnalyticsDashboard: React.FC = () => {
             <button
               id="analytics-period-30days"
               onClick={() => setPeriodType('30_DAYS')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
                 periodType === '30_DAYS'
-                  ? 'bg-blue-600 text-white shadow-2xs'
-                  : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+                  ? 'bg-[#1d4ed8] text-white shadow-2xs'
+                  : 'bg-[#f2f3ff] hover:bg-[#e2e7ff] text-[#434655] hover:text-[#131b2e]'
               }`}
             >
               30 Hari Terakhir
@@ -350,10 +350,10 @@ export const AnalyticsDashboard: React.FC = () => {
             <button
               id="analytics-period-thismonth"
               onClick={() => setPeriodType('THIS_MONTH')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
                 periodType === 'THIS_MONTH'
-                  ? 'bg-blue-600 text-white shadow-2xs'
-                  : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+                  ? 'bg-[#1d4ed8] text-white shadow-2xs'
+                  : 'bg-[#f2f3ff] hover:bg-[#e2e7ff] text-[#434655] hover:text-[#131b2e]'
               }`}
             >
               Bulan Ini
@@ -362,10 +362,10 @@ export const AnalyticsDashboard: React.FC = () => {
             <button
               id="analytics-period-lastmonth"
               onClick={() => setPeriodType('LAST_MONTH')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
                 periodType === 'LAST_MONTH'
-                  ? 'bg-blue-600 text-white shadow-2xs'
-                  : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+                  ? 'bg-[#1d4ed8] text-white shadow-2xs'
+                  : 'bg-[#f2f3ff] hover:bg-[#e2e7ff] text-[#434655] hover:text-[#131b2e]'
               }`}
             >
               Bulan Lalu
@@ -374,10 +374,10 @@ export const AnalyticsDashboard: React.FC = () => {
             <button
               id="analytics-period-custom"
               onClick={() => setPeriodType('CUSTOM')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1 ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1 cursor-pointer ${
                 periodType === 'CUSTOM'
-                  ? 'bg-blue-600 text-white shadow-2xs'
-                  : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+                  ? 'bg-[#1d4ed8] text-white shadow-2xs'
+                  : 'bg-[#f2f3ff] hover:bg-[#e2e7ff] text-[#434655] hover:text-[#131b2e]'
               }`}
             >
               <Calendar size={13} />
@@ -388,30 +388,30 @@ export const AnalyticsDashboard: React.FC = () => {
 
         {/* Custom Date Pickers when CUSTOM is active */}
         {periodType === 'CUSTOM' && (
-          <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center gap-3 bg-slate-50 p-3 rounded-xl">
+          <div className="pt-3 border-t border-[#c4c5d7]/30 flex flex-wrap items-center gap-3 bg-[#f2f3ff] p-3 rounded-xl">
             <div className="flex items-center gap-2">
-              <label className="text-xs font-medium text-slate-600">Dari Tanggal:</label>
+              <label className="text-xs font-semibold text-[#434655]">Dari Tanggal:</label>
               <input
                 id="analytics-custom-start-date"
                 type="date"
                 value={customStartDate}
                 onChange={e => setCustomStartDate(e.target.value)}
-                className="px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-medium text-slate-800"
+                className="px-2.5 py-1.5 bg-white border border-[#c4c5d7] rounded-lg text-xs font-medium text-[#131b2e] tabular-nums focus:outline-hidden focus:ring-2 focus:ring-[#1d4ed8]"
               />
             </div>
 
             <div className="flex items-center gap-2">
-              <label className="text-xs font-medium text-slate-600">Sampai Tanggal:</label>
+              <label className="text-xs font-semibold text-[#434655]">Sampai Tanggal:</label>
               <input
                 id="analytics-custom-end-date"
                 type="date"
                 value={customEndDate}
                 onChange={e => setCustomEndDate(e.target.value)}
-                className="px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-medium text-slate-800"
+                className="px-2.5 py-1.5 bg-white border border-[#c4c5d7] rounded-lg text-xs font-medium text-[#131b2e] tabular-nums focus:outline-hidden focus:ring-2 focus:ring-[#1d4ed8]"
               />
             </div>
 
-            <span className="text-[11px] text-slate-500 italic">
+            <span className="text-[11px] text-[#434655] italic">
               Data analitik otomatis diperbarui sesuai rentang tanggal yang Anda tentukan.
             </span>
           </div>

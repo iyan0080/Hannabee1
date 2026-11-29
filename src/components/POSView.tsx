@@ -278,43 +278,43 @@ export const POSView: React.FC = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto p-3 sm:p-5 space-y-4">
-      {/* Sleek Minimalist Top Bar */}
-      <div className="bg-white rounded-xl sm:rounded-2xl border border-slate-200/80 p-3 sm:p-4 shadow-xs flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+    <div className="max-w-[1440px] mx-auto px-3 sm:px-6 py-4 sm:py-5 space-y-4">
+      {/* Sleek Material Tonal Top Bar */}
+      <div className="bg-white rounded-xl sm:rounded-2xl border border-[#c4c5d7]/30 p-3 sm:p-4 shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-600 flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-[#ffddb8] border border-[#fea619]/30 text-[#855300] flex items-center justify-center shrink-0">
             <HannaBeeLogo size="xs" variant="compact" />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h3 className="font-bold text-sm sm:text-base text-slate-900 truncate">
+              <h3 className="font-display font-bold text-sm sm:text-base text-[#131b2e] truncate">
                 {storeSettings.storeName || 'HannaBee POS'}
               </h3>
-              <span className="text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold px-2 py-0.5 rounded-full flex items-center gap-1 shrink-0">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+              <span className="text-[10px] bg-[#006a48]/10 text-[#004f35] border border-[#006a48]/25 font-semibold px-2 py-0.5 rounded-full flex items-center gap-1 shrink-0">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#006a48]" />
                 Kasir Siap
               </span>
             </div>
-            <p className="text-xs text-slate-500 truncate">
-              Petugas: <span className="font-medium text-slate-700">{currentUser?.name || storeSettings.cashierName || 'Kasir'}</span>
-              {storeSettings.phone && <span className="hidden sm:inline text-slate-400"> · WA: {storeSettings.phone}</span>}
+            <p className="text-xs text-[#434655] truncate">
+              Petugas: <span className="font-semibold text-[#131b2e]">{currentUser?.name || storeSettings.cashierName || 'Kasir'}</span>
+              {storeSettings.phone && <span className="hidden sm:inline text-[#747686]"> · WA: {storeSettings.phone}</span>}
             </p>
           </div>
         </div>
 
         {/* Quick Counters & Action Button */}
         <div className="flex items-center gap-2 sm:gap-3 self-end md:self-auto shrink-0">
-          <div className="hidden sm:flex items-center gap-2.5 text-xs text-slate-600 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200/70 font-medium">
-            <span><strong className="text-slate-800">{products.filter(p => !p.isArchived).length}</strong> Menu</span>
-            <span className="text-slate-300">·</span>
-            <span><strong className="text-emerald-700">{todayTransactionsCount}</strong> Transaksi Hari Ini</span>
+          <div className="hidden sm:flex items-center gap-2.5 text-xs text-[#434655] bg-[#f2f3ff] px-3 py-1.5 rounded-xl border border-[#c4c5d7]/40 font-medium tabular-nums">
+            <span><strong className="text-[#131b2e]">{products.filter(p => !p.isArchived).length}</strong> Menu</span>
+            <span className="text-[#c4c5d7]">·</span>
+            <span><strong className="text-[#004f35]">{todayTransactionsCount}</strong> Transaksi Hari Ini</span>
           </div>
 
           <button
             id="pos-open-retroactive-btn"
             type="button"
             onClick={() => setShowRetroactiveModal(true)}
-            className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer border border-slate-200/60"
+            className="px-3 py-1.5 bg-[#eaedff] hover:bg-[#e2e7ff] text-[#0037b0] rounded-xl text-xs font-semibold whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer"
             title="Input data penjualan kemarin yang belum tercatat"
           >
             <span>📅 Susulan Kemarin</span>
@@ -322,34 +322,34 @@ export const POSView: React.FC = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         
         {/* LEFT COLUMN: Products catalog & Category navigation */}
         <div className="lg:col-span-7 xl:col-span-8 flex flex-col space-y-3.5">
           
           {/* Top Search Bar */}
-          <div className="bg-white p-2.5 sm:p-3 rounded-xl sm:rounded-2xl border border-slate-200/80 shadow-xs flex items-center gap-2">
+          <div className="bg-white p-2.5 sm:p-3 rounded-xl sm:rounded-2xl border border-[#c4c5d7]/30 shadow-sm flex items-center gap-2">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[#747686]" size={16} />
               <input
                 id="pos-search-input"
                 type="text"
                 placeholder="Cari nama menu, varian, sembako, atau barcode..."
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-8 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition"
+                className="w-full pl-9 pr-8 py-2 bg-[#f2f3ff] border border-[#c4c5d7]/50 rounded-xl text-xs sm:text-sm text-[#131b2e] placeholder-[#747686] focus:outline-hidden focus:ring-2 focus:ring-[#1d4ed8] focus:bg-white transition"
               />
               {searchQuery && (
                 <button
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#747686] hover:text-[#131b2e] p-0.5"
                   title="Hapus pencarian"
                 >
                   <X size={14} />
                 </button>
               )}
             </div>
-            <div className="text-xs text-slate-500 font-medium px-2 whitespace-nowrap hidden sm:block shrink-0">
+            <div className="text-xs text-[#434655] font-medium px-2 whitespace-nowrap hidden sm:block shrink-0 tabular-nums">
               {filteredProducts.length} hasil
             </div>
           </div>
@@ -359,14 +359,14 @@ export const POSView: React.FC = () => {
             <button
               id="cat-filter-semua"
               onClick={() => setSelectedCategory('Semua')}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition flex items-center gap-1.5 ${
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer ${
                 selectedCategory === 'Semua'
-                  ? 'bg-slate-900 text-white shadow-xs'
-                  : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
+                  ? 'bg-[#1d4ed8] text-white shadow-sm'
+                  : 'bg-white text-[#434655] hover:bg-[#eaedff] hover:text-[#131b2e] border border-[#c4c5d7]/40'
               }`}
             >
               <span>Semua</span>
-              <span className={`px-1.5 py-0.2 rounded-md text-[10px] font-bold ${selectedCategory === 'Semua' ? 'bg-slate-700 text-white' : 'bg-slate-100 text-slate-600'}`}>
+              <span className={`px-1.5 py-0.2 rounded-md text-[10px] font-bold tabular-nums ${selectedCategory === 'Semua' ? 'bg-white/20 text-white' : 'bg-[#f2f3ff] text-[#434655]'}`}>
                 {products.filter(p => !p.isArchived).length}
               </span>
             </button>
@@ -378,16 +378,16 @@ export const POSView: React.FC = () => {
                   key={cat.id}
                   id={`cat-filter-${cat.name.replace(/\s+/g, '-').toLowerCase()}`}
                   onClick={() => setSelectedCategory(cat.name)}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition flex items-center gap-1.5 ${
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer ${
                     selectedCategory === cat.name
-                      ? 'bg-slate-900 text-white shadow-xs'
-                      : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
+                      ? 'bg-[#1d4ed8] text-white shadow-sm'
+                      : 'bg-white text-[#434655] hover:bg-[#eaedff] hover:text-[#131b2e] border border-[#c4c5d7]/40'
                   }`}
                 >
                   <span>{cat.icon || '🏷️'}</span>
                   <span>{cat.name}</span>
                   {count > 0 && (
-                    <span className={`px-1.5 py-0.2 rounded-md text-[10px] font-bold ${selectedCategory === cat.name ? 'bg-slate-700 text-white' : 'bg-slate-100 text-slate-600'}`}>
+                    <span className={`px-1.5 py-0.2 rounded-md text-[10px] font-bold tabular-nums ${selectedCategory === cat.name ? 'bg-white/20 text-white' : 'bg-[#f2f3ff] text-[#434655]'}`}>
                       {count}
                     </span>
                   )}
@@ -408,22 +408,22 @@ export const POSView: React.FC = () => {
                   key={product.id}
                   id={`product-card-${product.id}`}
                   onClick={() => handleProductClick(product)}
-                  className={`p-3.5 rounded-2xl border transition-all text-left flex flex-col justify-between group relative overflow-hidden active:scale-95 ${
+                  className={`p-3.5 rounded-2xl border transition-all text-left flex flex-col justify-between group relative overflow-hidden active:scale-95 cursor-pointer ${
                     inCartQty > 0
-                      ? 'bg-emerald-50/40 border-emerald-500 shadow-xs ring-1 ring-emerald-500/30'
-                      : 'bg-white border-slate-200 hover:border-emerald-500 hover:shadow-md'
+                      ? 'bg-[#eaedff]/70 border-[#1d4ed8] shadow-sm ring-1 ring-[#1d4ed8]/30'
+                      : 'bg-white border-[#c4c5d7]/40 hover:border-[#1d4ed8]/60 hover:shadow-md'
                   }`}
                 >
                   {/* Badge: Variants or In-Cart Status */}
                   <div className="absolute top-2.5 right-2.5 z-10 flex flex-col items-end gap-1">
                     {hasVariants && (
-                      <span className="bg-emerald-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-0.5 shadow-2xs">
+                      <span className="bg-[#0037b0] text-white text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-0.5 shadow-2xs">
                         <Layers size={10} />
                         {product.variants.length} Varian
                       </span>
                     )}
                     {inCartQty > 0 && !hasVariants && (
-                      <span className="bg-emerald-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-2xs">
+                      <span className="bg-[#1d4ed8] text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-2xs tabular-nums">
                         {inCartQty} di keranjang
                       </span>
                     )}
@@ -431,38 +431,38 @@ export const POSView: React.FC = () => {
                   
                   <div>
                     <div className="flex items-center gap-3 mb-2.5">
-                      <div className="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200/70 flex items-center justify-center text-2xl shrink-0 group-hover:scale-105 group-hover:bg-amber-100/80 transition-transform">
+                      <div className="w-12 h-12 rounded-2xl bg-[#ffddb8]/60 border border-[#fea619]/30 flex items-center justify-center text-2xl shrink-0 group-hover:scale-105 transition-transform">
                         {product.emoji || '🍽️'}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <span className="text-[10px] text-slate-400 font-medium block truncate">
+                        <span className="text-[10px] text-[#747686] font-medium block truncate">
                           {product.category}
                         </span>
-                        <span className={`inline-block text-[10px] px-1.5 py-0.2 rounded-md font-semibold mt-0.5 ${
+                        <span className={`inline-block text-[10px] px-1.5 py-0.2 rounded-md font-semibold mt-0.5 tabular-nums ${
                           isLowStock 
-                            ? 'bg-amber-100 text-amber-800' 
-                            : 'bg-slate-100 text-slate-600'
+                            ? 'bg-[#ffddb8] text-[#684000]' 
+                            : 'bg-[#f2f3ff] text-[#434655]'
                         }`}>
                           Stok: {product.stock} {product.unit}
                         </span>
                       </div>
                     </div>
 
-                    <h4 className="font-bold text-xs sm:text-sm text-slate-900 line-clamp-2 leading-snug">
+                    <h4 className="font-bold text-xs sm:text-sm text-[#131b2e] line-clamp-2 leading-snug">
                       {product.name}
                     </h4>
                   </div>
 
-                  <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between">
+                  <div className="mt-3 pt-2.5 border-t border-[#c4c5d7]/30 flex items-center justify-between">
                     <div>
-                      <span className="font-bold text-xs sm:text-sm text-emerald-700 font-mono">
+                      <span className="font-bold text-xs sm:text-sm text-[#004f35] tabular-nums">
                         {formatRupiah(product.basePrice)}
                       </span>
                     </div>
                     <div className={`flex items-center justify-center font-bold text-xs transition rounded-xl ${
                       inCartQty > 0
-                        ? 'px-2 py-1 bg-emerald-600 text-white shadow-2xs gap-1'
-                        : 'w-7 h-7 bg-emerald-50 group-hover:bg-emerald-600 text-emerald-600 group-hover:text-white shadow-2xs'
+                        ? 'px-2 py-1 bg-[#1d4ed8] text-white shadow-2xs gap-1 tabular-nums'
+                        : 'w-7 h-7 bg-[#eaedff] group-hover:bg-[#1d4ed8] text-[#0037b0] group-hover:text-white shadow-2xs'
                     }`}>
                       {inCartQty > 0 ? (
                         <>
@@ -480,25 +480,25 @@ export const POSView: React.FC = () => {
           </div>
 
           {filteredProducts.length === 0 && (
-            <div className="bg-white rounded-2xl p-10 text-center border border-slate-200">
-              <p className="text-sm text-slate-500">Tidak ada menu atau produk yang sesuai pencarian.</p>
+            <div className="bg-white rounded-2xl p-10 text-center border border-[#c4c5d7]/40">
+              <p className="text-sm text-[#434655]">Tidak ada menu atau produk yang sesuai pencarian.</p>
             </div>
           )}
         </div>
 
         {/* RIGHT COLUMN: Interactive Cart & Fast Checkout */}
         <div id="cart-checkout-container" className="lg:col-span-5 xl:col-span-4 flex flex-col space-y-4">
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col h-full">
+          <div className="bg-white rounded-2xl border border-[#c4c5d7]/40 shadow-sm overflow-hidden flex flex-col h-full">
             
             {/* Cart Header & Customer selector */}
-            <div className="p-4 border-b border-slate-200 bg-slate-50/70">
+            <div className="p-4 border-b border-[#c4c5d7]/30 bg-[#f2f3ff]/80">
               <div className="flex items-center justify-between mb-2.5">
                 <div className="flex items-center gap-2">
                   <HannaBeeLogo size="xs" variant="badge" className="shrink-0" />
-                  <h3 className="font-bold text-sm text-slate-800 flex items-center gap-2">
+                  <h3 className="font-display font-bold text-sm text-[#131b2e] flex items-center gap-2">
                     <span>Pesanan Kasir</span>
                     {cart.length > 0 && (
-                      <span className="bg-emerald-600 text-white text-xs px-2 py-0.2 rounded-full font-bold">
+                      <span className="bg-[#1d4ed8] text-white text-xs px-2 py-0.2 rounded-full font-bold tabular-nums">
                         {cart.reduce((s, i) => s + i.quantity, 0)} item
                       </span>
                     )}
@@ -923,20 +923,20 @@ export const POSView: React.FC = () => {
                     </div>
                   )}
 
-                  <div className="flex justify-between text-base font-bold text-slate-900 pt-1 border-t border-slate-200">
+                  <div className="flex justify-between text-base font-bold text-[#131b2e] pt-1 border-t border-[#c4c5d7]/40 tabular-nums">
                     <span>Total Bayar:</span>
-                    <span className="text-blue-700 font-mono">{formatRupiah(cartFinalTotal)}</span>
+                    <span className="text-[#0037b0]">{formatRupiah(cartFinalTotal)}</span>
                   </div>
                 </div>
 
                 {/* Payment Method Switcher */}
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label className="block text-[11px] font-medium text-slate-700">
+                    <label className="block text-[11px] font-semibold text-[#434655]">
                       Metode Pembayaran:
                     </label>
                     {selectedCustomer?.customerType === 'RESELLER' && (
-                      <span className="text-[10px] text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded font-medium border border-amber-200">
+                      <span className="text-[10px] text-[#684000] bg-[#ffddb8] px-1.5 py-0.5 rounded font-semibold">
                         Reseller (Deposit dinonaktifkan)
                       </span>
                     )}
@@ -962,14 +962,14 @@ export const POSView: React.FC = () => {
                             setCashGiven(cartFinalTotal);
                           }
                         }}
-                        className={`py-2 px-1 rounded-xl text-[11px] font-semibold flex flex-col items-center justify-center gap-1 border transition ${
+                        className={`py-2 px-1 rounded-xl text-[11px] font-semibold flex flex-col items-center justify-center gap-1 border transition cursor-pointer ${
                           paymentMethod === m.id
                             ? m.id === 'KASBON'
-                              ? 'bg-amber-600 border-amber-600 text-white shadow-xs'
+                              ? 'bg-[#855300] border-[#855300] text-white shadow-xs'
                               : m.id === 'SALDO_DEPOSIT'
-                              ? 'bg-emerald-600 border-emerald-600 text-white shadow-xs'
-                              : 'bg-blue-600 border-blue-600 text-white shadow-xs'
-                            : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100'
+                              ? 'bg-[#006a48] border-[#006a48] text-white shadow-xs'
+                              : 'bg-[#1d4ed8] border-[#1d4ed8] text-white shadow-xs'
+                            : 'bg-white border-[#c4c5d7]/50 text-[#434655] hover:bg-[#eaedff] hover:text-[#131b2e]'
                         }`}
                       >
                         {m.icon}
@@ -981,10 +981,10 @@ export const POSView: React.FC = () => {
 
                 {/* Tunai Cash input and fast pills */}
                 {paymentMethod === 'TUNAI' && (
-                  <div className="space-y-2 bg-blue-50/60 p-2.5 rounded-xl border border-blue-100 shadow-2xs">
+                  <div className="space-y-2 bg-[#f2f3ff] p-2.5 rounded-xl border border-[#c4c5d7]/40 shadow-2xs">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="font-bold text-blue-950 flex items-center gap-1">
-                        <Banknote size={13} className="text-blue-700" />
+                      <span className="font-bold text-[#131b2e] flex items-center gap-1">
+                        <Banknote size={13} className="text-[#0037b0]" />
                         Uang Diterima:
                       </span>
                       <div className="flex items-center gap-1.5">
@@ -997,7 +997,7 @@ export const POSView: React.FC = () => {
                             value={cashGiven || ''}
                             onChange={e => setCashGiven(Number(e.target.value) || 0)}
                             placeholder="0"
-                            className="w-28 sm:w-32 px-2 py-1 text-right bg-white border border-blue-300 rounded-lg text-xs font-bold text-blue-900 font-mono focus:ring-2 focus:ring-blue-500 shadow-2xs"
+                            className="w-28 sm:w-32 px-2 py-1 text-right bg-white border border-[#c4c5d7] rounded-lg text-xs font-bold text-[#131b2e] tabular-nums focus:ring-2 focus:ring-[#1d4ed8] shadow-2xs"
                           />
                         </div>
                         <button
@@ -1005,7 +1005,7 @@ export const POSView: React.FC = () => {
                           id="open-cash-calculator-btn"
                           onClick={() => setShowCashCalcModal(true)}
                           title="Buka Kalkulator Kasir & Uang Cepat"
-                          className="px-2 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold flex items-center gap-1 shadow-2xs transition active:scale-95 cursor-pointer"
+                          className="px-2 py-1 bg-[#1d4ed8] hover:bg-[#0037b0] text-white rounded-lg text-xs font-bold flex items-center gap-1 shadow-2xs transition active:scale-95 cursor-pointer"
                         >
                           <Calculator size={13} />
                           <span className="text-[11px]">Kalkulator</span>
@@ -1173,12 +1173,12 @@ export const POSView: React.FC = () => {
                     paymentMethod === 'SALDO_DEPOSIT' &&
                     (!selectedCustomer || (selectedCustomer.depositBalance || 0) < cartFinalTotal)
                   }
-                  className={`w-full py-3 px-4 rounded-xl font-bold text-sm text-white shadow-md flex items-center justify-center gap-2 transition active:scale-98 disabled:opacity-50 disabled:cursor-not-allowed ${
+                  className={`w-full py-3 px-4 rounded-xl font-bold text-sm text-white shadow-md flex items-center justify-center gap-2 transition active:scale-98 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer ${
                     paymentMethod === 'KASBON'
-                      ? 'bg-amber-600 hover:bg-amber-700'
+                      ? 'bg-[#855300] hover:bg-[#684000]'
                       : paymentMethod === 'SALDO_DEPOSIT'
-                      ? 'bg-emerald-600 hover:bg-emerald-700'
-                      : 'bg-blue-600 hover:bg-blue-700'
+                      ? 'bg-[#006a48] hover:bg-[#004f35]'
+                      : 'bg-[#1d4ed8] hover:bg-[#0037b0]'
                   }`}
                 >
                   <CheckCircle2 size={18} />
@@ -1200,24 +1200,24 @@ export const POSView: React.FC = () => {
       {/* 1. Modal Variant Selector */}
       {variantModalProduct && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto cursor-pointer"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#131b2e]/50 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto cursor-pointer"
           onClick={() => setVariantModalProduct(null)}
         >
           <div
-            className="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden border border-slate-200 animate-in fade-in zoom-in-95 cursor-default my-auto max-h-[90vh] flex flex-col"
+            className="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden border border-[#c4c5d7]/40 animate-in fade-in zoom-in-95 cursor-default my-auto max-h-[90vh] flex flex-col"
             onClick={e => e.stopPropagation()}
           >
-            <div className="p-4 bg-slate-900 text-white flex justify-between items-center shrink-0">
+            <div className="p-4 bg-[#0037b0] text-white flex justify-between items-center shrink-0">
               <div>
-                <span className="text-xs text-emerald-400 font-semibold uppercase tracking-wide">
-                  Pilih Varian & Tambahan
+                <span className="text-xs text-[#4edea3] font-semibold uppercase tracking-wide">
+                  Pilih Varian &amp; Tambahan
                 </span>
-                <h3 className="font-bold text-base text-white">{variantModalProduct.name}</h3>
-                <p className="text-xs text-slate-300">Harga Dasar: {formatRupiah(variantModalProduct.basePrice)}</p>
+                <h3 className="font-display font-bold text-base text-white">{variantModalProduct.name}</h3>
+                <p className="text-xs text-[#cad3ff] tabular-nums">Harga Dasar: {formatRupiah(variantModalProduct.basePrice)}</p>
               </div>
               <button
                 onClick={() => setVariantModalProduct(null)}
-                className="text-slate-400 hover:text-white p-1"
+                className="text-white/80 hover:text-white p-1"
               >
                 <X size={20} />
               </button>
@@ -1364,20 +1364,20 @@ export const POSView: React.FC = () => {
       {/* 2. Quick Customer Modal */}
       {showAddCustomerModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto cursor-pointer"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#131b2e]/50 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto cursor-pointer"
           onClick={() => setShowAddCustomerModal(false)}
         >
           <div
-            className="bg-white rounded-2xl shadow-xl max-w-sm w-full overflow-hidden border border-slate-200 cursor-default my-auto max-h-[90vh] flex flex-col"
+            className="bg-white rounded-2xl shadow-xl max-w-sm w-full overflow-hidden border border-[#c4c5d7]/40 cursor-default my-auto max-h-[90vh] flex flex-col"
             onClick={e => e.stopPropagation()}
           >
-            <div className="p-4 bg-slate-900 text-white flex justify-between items-center shrink-0">
-              <h3 className="font-bold text-sm flex items-center gap-1.5">
-                <UserPlus size={16} className="text-blue-400" /> Tambah Data Pelanggan Baru
+            <div className="p-4 bg-[#0037b0] text-white flex justify-between items-center shrink-0">
+              <h3 className="font-display font-bold text-sm flex items-center gap-1.5">
+                <UserPlus size={16} className="text-[#ffddb8]" /> Tambah Data Pelanggan Baru
               </h3>
               <button
                 onClick={() => setShowAddCustomerModal(false)}
-                className="text-slate-400 hover:text-white p-1"
+                className="text-white/80 hover:text-white p-1"
               >
                 <X size={18} />
               </button>
@@ -1582,9 +1582,9 @@ export const POSView: React.FC = () => {
         />
       )}
 
-      {/* 7. Floating Mobile Cart Checkout Pill (appears on small screens when cart > 0) */}
+      {/* 7. Floating Mobile Cart Checkout Pill */}
       {cart.length > 0 && (
-        <div className="lg:hidden fixed bottom-16 sm:bottom-4 left-3 right-3 z-30 pointer-events-auto">
+        <div className="lg:hidden fixed bottom-16 md:bottom-4 left-3 right-3 z-30 pointer-events-auto">
           <button
             id="mobile-floating-cart-btn"
             onClick={() => {
@@ -1593,18 +1593,18 @@ export const POSView: React.FC = () => {
                 el.scrollIntoView({ behavior: 'smooth' });
               }
             }}
-            className="w-full bg-slate-900/95 hover:bg-slate-900 text-white p-3 rounded-2xl shadow-xl flex items-center justify-between border border-slate-700/70 backdrop-blur-md active:scale-[0.99] transition-transform"
+            className="w-full bg-[#131b2e]/95 hover:bg-[#131b2e] text-white p-3 rounded-2xl shadow-xl flex items-center justify-between border border-white/10 backdrop-blur-md active:scale-[0.99] transition-transform"
           >
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-emerald-500 text-white flex items-center justify-center font-bold text-xs">
+              <div className="w-8 h-8 rounded-xl bg-[#1d4ed8] text-white flex items-center justify-center font-bold text-xs tabular-nums">
                 {cart.reduce((s, i) => s + i.quantity, 0)}
               </div>
               <div className="text-left">
-                <p className="text-[10px] text-slate-400 font-medium leading-none">Total Belanja</p>
-                <p className="text-sm font-bold text-emerald-400 font-mono leading-tight">{formatRupiah(cartFinalTotal)}</p>
+                <p className="text-[10px] text-[#cad3ff] font-medium leading-none">Total Belanja</p>
+                <p className="text-sm font-bold text-[#4edea3] tabular-nums leading-tight">{formatRupiah(cartFinalTotal)}</p>
               </div>
             </div>
-            <div className="flex items-center gap-1.5 text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-1.5 rounded-xl transition shadow-xs">
+            <div className="flex items-center gap-1.5 text-xs font-semibold bg-[#1d4ed8] hover:bg-[#0037b0] text-white px-3.5 py-1.5 rounded-xl transition shadow-xs">
               <span>Buka Kasir</span>
               <ArrowUpRight size={14} />
             </div>

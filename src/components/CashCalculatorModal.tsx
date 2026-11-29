@@ -176,32 +176,32 @@ export const CashCalculatorModal: React.FC<CashCalculatorModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto cursor-pointer"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#131b2e]/50 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto cursor-pointer"
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-2xl shadow-2xl max-w-xl w-full overflow-hidden border border-slate-200 flex flex-col max-h-[95vh] animate-in fade-in zoom-in-95 cursor-default"
+        className="bg-white rounded-2xl shadow-2xl max-w-xl w-full overflow-hidden border border-[#c4c5d7]/40 flex flex-col max-h-[95vh] animate-in fade-in zoom-in-95 cursor-default"
         onClick={e => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="bg-slate-900 text-white px-4 py-3.5 flex items-center justify-between">
+        <div className="bg-[#0037b0] text-white px-4 py-3.5 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center font-bold">
+            <div className="w-8 h-8 rounded-xl bg-white/15 text-[#ffddb8] flex items-center justify-center font-bold">
               <Calculator size={18} />
             </div>
             <div>
-              <h3 className="font-bold text-sm sm:text-base flex items-center gap-2">
-                Kalkulator Kasir & Uang Cepat
+              <h3 className="font-display font-bold text-sm sm:text-base flex items-center gap-2">
+                Kalkulator Kasir &amp; Uang Cepat
               </h3>
-              <p className="text-[11px] text-slate-400">
-                Saran pecahan nominal rupiah & hitung kembalian instan
+              <p className="text-[11px] text-[#cad3ff]">
+                Saran pecahan nominal rupiah &amp; hitung kembalian instan
               </p>
             </div>
           </div>
           <button
             id="close-cash-calc-modal-btn"
             onClick={onClose}
-            className="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800 transition"
+            className="text-white/80 hover:text-white p-1.5 rounded-lg hover:bg-white/15 transition cursor-pointer"
           >
             <X size={18} />
           </button>
@@ -481,9 +481,9 @@ export const CashCalculatorModal: React.FC<CashCalculatorModalProps> = ({
           {activeTab === 'KEYPAD' && (
             <div className="space-y-2.5">
               {/* Display Bar */}
-              <div className="bg-slate-900 text-white p-3 rounded-xl flex items-center justify-between">
-                <span className="text-xs font-mono text-slate-400">Input:</span>
-                <span className="text-lg sm:text-xl font-bold font-mono tracking-wider">
+              <div className="bg-[#0037b0] text-white p-3 rounded-xl flex items-center justify-between">
+                <span className="text-xs font-mono text-[#cad3ff]">Input:</span>
+                <span className="text-lg sm:text-xl font-bold font-mono tracking-wider tabular-nums">
                   {displayValue || '0'}
                 </span>
               </div>

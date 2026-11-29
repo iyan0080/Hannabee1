@@ -330,20 +330,20 @@ export const EditTransactionModal: React.FC<EditTransactionModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-2 sm:p-4 overflow-y-auto">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full my-auto overflow-hidden border border-slate-200 flex flex-col max-h-[92vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#131b2e]/50 backdrop-blur-xs p-2 sm:p-4 overflow-y-auto">
+      <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full my-auto overflow-hidden border border-[#c4c5d7]/40 flex flex-col max-h-[92vh]">
         
         {/* Header */}
-        <div className="p-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
+        <div className="p-4 bg-[#0037b0] text-white flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center font-bold text-lg">
+            <div className="w-9 h-9 rounded-xl bg-white/15 text-[#ffddb8] border border-white/20 flex items-center justify-center font-bold text-lg">
               <Edit3 size={18} />
             </div>
             <div>
-              <h3 className="font-bold text-sm sm:text-base flex items-center gap-2">
-                Edit & Koreksi Data Penjualan
+              <h3 className="font-display font-bold text-sm sm:text-base flex items-center gap-2">
+                Edit &amp; Koreksi Data Penjualan
               </h3>
-              <p className="text-[11px] text-slate-300 font-mono">
+              <p className="text-[11px] text-[#cad3ff] font-mono">
                 No. Nota: {transaction.invoiceNumber} • Dibuat: {formatDate(transaction.timestamp)}
               </p>
             </div>
@@ -686,29 +686,29 @@ export const EditTransactionModal: React.FC<EditTransactionModalProps> = ({
             </div>
 
             {/* Right Column: Ringkasan Nilai Transaksi */}
-            <div className="bg-slate-900 text-white p-4 rounded-xl space-y-2.5 flex flex-col justify-between">
+            <div className="bg-[#0037b0] text-white p-4 rounded-xl space-y-2.5 flex flex-col justify-between">
               <div>
-                <h4 className="font-bold text-amber-400 text-xs tracking-wider uppercase mb-2">
+                <h4 className="font-bold text-[#ffddb8] text-xs tracking-wider uppercase mb-2">
                   Ringkasan Nilai Transaksi
                 </h4>
 
-                <div className="space-y-1.5 text-xs text-slate-300">
+                <div className="space-y-1.5 text-xs text-[#cad3ff]">
                   <div className="flex justify-between">
                     <span>Subtotal Menu:</span>
-                    <span className="font-mono font-semibold text-white">{formatRupiah(subtotal)}</span>
+                    <span className="font-mono font-semibold text-white tabular-nums">{formatRupiah(subtotal)}</span>
                   </div>
 
                   {/* Diskon */}
-                  <div className="flex items-center justify-between pt-1 border-t border-slate-800">
+                  <div className="flex items-center justify-between pt-1 border-t border-white/15">
                     <div className="flex items-center gap-1">
                       <span>Diskon:</span>
                       <select
                         value={discountType}
                         onChange={e => setDiscountType(e.target.value as DiscountType)}
-                        className="bg-slate-800 text-white text-[10px] px-1.5 py-0.5 rounded border border-slate-700"
+                        className="bg-white/15 text-white text-[10px] px-1.5 py-0.5 rounded border border-white/25"
                       >
-                        <option value="NOMINAL">Rp</option>
-                        <option value="PERCENTAGE">%</option>
+                        <option value="NOMINAL" className="text-[#131b2e]">Rp</option>
+                        <option value="PERCENTAGE" className="text-[#131b2e]">%</option>
                       </select>
                       <input
                         type="number"
@@ -716,22 +716,22 @@ export const EditTransactionModal: React.FC<EditTransactionModalProps> = ({
                         value={discountInput || ''}
                         onChange={e => setDiscountInput(parseFloat(e.target.value) || 0)}
                         placeholder="0"
-                        className="w-16 bg-slate-800 text-white text-xs px-1.5 py-0.5 rounded border border-slate-700 text-right font-mono"
+                        className="w-16 bg-white/15 text-white text-xs px-1.5 py-0.5 rounded border border-white/25 text-right font-mono tabular-nums"
                       />
                     </div>
-                    <span className="font-mono text-red-400 font-semibold">
+                    <span className="font-mono text-[#ffdad6] font-semibold tabular-nums">
                       -{formatRupiah(calculatedDiscount)}
                     </span>
                   </div>
 
                   {/* Total HPP */}
-                  <div className="flex justify-between pt-1 border-t border-slate-800 text-[11px] text-slate-400">
+                  <div className="flex justify-between pt-1 border-t border-white/15 text-[11px] text-[#cad3ff]">
                     <span>Total HPP / Modal:</span>
-                    <span className="font-mono">{formatRupiah(totalCost)}</span>
+                    <span className="font-mono tabular-nums">{formatRupiah(totalCost)}</span>
                   </div>
 
                   {/* Estimasi Laba Kotor */}
-                  <div className="flex justify-between text-teal-400 font-semibold">
+                  <div className="flex justify-between text-[#6ffbbe] font-semibold">
                     <span>Laba Kotor:</span>
                     <span className="font-mono">{formatRupiah(grossProfit)}</span>
                   </div>

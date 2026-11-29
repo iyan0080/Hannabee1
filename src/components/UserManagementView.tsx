@@ -143,21 +143,21 @@ export const UserManagementView: React.FC = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto p-4 sm:p-6 space-y-6">
+    <div className="max-w-[1440px] mx-auto px-3 sm:px-6 py-4 sm:py-5 space-y-5">
       
-      {/* Top Banner adhering to Geometric Balance */}
-      <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      {/* Top Banner */}
+      <div className="bg-white p-5 rounded-2xl border border-[#c4c5d7]/30 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2.5">
-            <span className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold">
+            <span className="w-10 h-10 rounded-xl bg-[#dce1ff] text-[#0037b0] flex items-center justify-center font-bold">
               <Users size={20} />
             </span>
             <div>
-              <h1 className="text-lg sm:text-xl font-bold text-slate-900">
-                Manajemen Pengguna & Hak Akses
+              <h1 className="font-display text-lg sm:text-xl font-bold text-[#131b2e]">
+                Manajemen Pengguna &amp; Hak Akses
               </h1>
-              <p className="text-xs text-slate-500">
-                Kelola daftar akun login Gmail staf & kasir warung. Semua pengguna memiliki tingkat hak akses yang setara tanpa repot password.
+              <p className="text-xs text-[#434655]">
+                Kelola daftar akun login Gmail staf &amp; kasir warung. Semua pengguna memiliki tingkat hak akses yang setara tanpa repot password.
               </p>
             </div>
           </div>
@@ -167,10 +167,10 @@ export const UserManagementView: React.FC = () => {
           <button
             id="btn-remove-all-passwords"
             onClick={handleRemoveAllUserPasswords}
-            className="px-3.5 py-2.5 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 rounded-xl text-xs font-bold flex items-center gap-2 shadow-2xs transition shrink-0"
+            className="px-3.5 py-2.5 bg-[#ffddb8]/70 hover:bg-[#ffddb8] text-[#2a1700] rounded-xl text-xs font-bold flex items-center gap-2 shadow-2xs transition shrink-0 cursor-pointer"
             title="Hapus password semua user"
           >
-            <KeyRound size={15} className="text-amber-700" />
+            <KeyRound size={15} className="text-[#855300]" />
             <span>Hapus Password Semua User</span>
           </button>
 
@@ -180,7 +180,7 @@ export const UserManagementView: React.FC = () => {
               setFormError('');
               setShowAddModal(true);
             }}
-            className="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold flex items-center gap-2 shadow-xs transition shrink-0"
+            className="px-4 py-2.5 bg-[#1d4ed8] hover:bg-[#0037b0] text-white rounded-xl text-xs font-bold flex items-center gap-2 shadow-xs transition shrink-0 cursor-pointer"
           >
             <UserPlus size={16} />
             <span>+ Tambah Pengguna Baru</span>
@@ -189,35 +189,35 @@ export const UserManagementView: React.FC = () => {
       </div>
 
       {/* Info Pill */}
-      <div className="p-3.5 bg-blue-50/70 border border-blue-200/80 rounded-2xl flex items-start gap-3 text-xs text-blue-900">
-        <Shield size={18} className="text-blue-600 shrink-0 mt-0.5" />
+      <div className="p-3.5 bg-[#f2f3ff] border border-[#c4c5d7]/40 rounded-2xl flex items-start gap-3 text-xs text-[#131b2e]">
+        <Shield size={18} className="text-[#0037b0] shrink-0 mt-0.5" />
         <div>
-          <span className="font-bold">Ketentuan Hak Akses Setara:</span> Seluruh pengguna terdaftar dapat mengoperasikan kasir POS, menambah menu & varian, mengelola transaksi & saldo deposit pelanggan, serta melihat dan mencetak seluruh laporan pembukuan usaha.
+          <span className="font-bold">Ketentuan Hak Akses Setara:</span> Seluruh pengguna terdaftar dapat mengoperasikan kasir POS, menambah menu &amp; varian, mengelola transaksi &amp; saldo deposit pelanggan, serta melihat dan mencetak seluruh laporan pembukuan usaha.
         </div>
       </div>
 
       {/* Search Bar */}
-      <div className="bg-white p-3 rounded-2xl border border-slate-200 shadow-2xs flex items-center gap-3">
+      <div className="bg-white p-3 rounded-2xl border border-[#c4c5d7]/30 shadow-sm flex items-center gap-3">
         <div className="relative flex-1">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#747686]" size={16} />
           <input
             id="search-user-input"
             type="text"
             placeholder="Cari berdasarkan nama pengguna, alamat Gmail, atau nomor HP..."
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full pl-9 pr-4 py-2 bg-[#f2f3ff] border border-[#c4c5d7]/50 rounded-xl text-xs text-[#131b2e] placeholder-[#747686] focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#1d4ed8]"
           />
           {searchQuery && (
             <button
               onClick={() => setSearchQuery('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#747686] hover:text-[#131b2e] text-xs"
             >
               ✕
             </button>
           )}
         </div>
-        <div className="text-xs font-semibold text-slate-500 px-2 whitespace-nowrap">
+        <div className="text-xs font-semibold text-[#434655] px-2 whitespace-nowrap tabular-nums">
           {filteredUsers.length} Akun Terdaftar
         </div>
       </div>
@@ -231,7 +231,7 @@ export const UserManagementView: React.FC = () => {
               key={user.id}
               id={`user-card-${user.id}`}
               className={`bg-white rounded-2xl border transition-all p-5 flex flex-col justify-between space-y-4 relative ${
-                isMe ? 'border-blue-400 shadow-sm ring-1 ring-blue-400/30' : 'border-slate-200 shadow-2xs hover:shadow-sm'
+                isMe ? 'border-[#1d4ed8] shadow-sm ring-1 ring-[#1d4ed8]/25' : 'border-[#c4c5d7]/40 shadow-2xs hover:shadow-sm'
               }`}
             >
               {/* Card Header */}

@@ -407,60 +407,60 @@ export const CustomersView: React.FC = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto p-3 sm:p-5 space-y-5">
-      {/* Header with Geometric Balance Layout */}
-      <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="max-w-[1440px] mx-auto px-3 sm:px-6 py-4 sm:py-5 space-y-5">
+      {/* Header */}
+      <div className="bg-white p-4 sm:p-5 rounded-2xl border border-[#c4c5d7]/30 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="w-8 h-8 rounded-lg bg-blue-100 text-blue-800 flex items-center justify-center font-bold">
+            <span className="w-8 h-8 rounded-lg bg-[#dce1ff] text-[#0037b0] flex items-center justify-center font-bold">
               👥
             </span>
-            <h2 className="text-base sm:text-lg font-bold text-slate-900">
-              Database Pelanggan & Reseller
+            <h2 className="font-display text-base sm:text-lg font-bold text-[#131b2e]">
+              Database Pelanggan &amp; Reseller
             </h2>
           </div>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 mt-1.5">
-            <span>Total <b>{customers.length}</b> Pelanggan</span>
-            <span className="text-slate-300">•</span>
-            <span className="text-amber-800 font-semibold">⭐ <b>{resellerCount}</b> Reseller</span>
-            <span className="text-slate-300">•</span>
-            <span className="text-slate-700 font-semibold">👤 <b>{umumCount}</b> Umum</span>
-            <span className="text-slate-300">•</span>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#434655] mt-1.5 tabular-nums">
+            <span>Total <b className="text-[#131b2e]">{customers.length}</b> Pelanggan</span>
+            <span className="text-[#c4c5d7]">•</span>
+            <span className="text-[#855300] font-semibold">⭐ <b>{resellerCount}</b> Reseller</span>
+            <span className="text-[#c4c5d7]">•</span>
+            <span className="text-[#131b2e] font-semibold">👤 <b>{umumCount}</b> Umum</span>
+            <span className="text-[#c4c5d7]">•</span>
             <span>
               Titipan Saldo (Umum):{' '}
-              <span className="font-bold text-emerald-700 font-mono">{formatRupiah(totalDepositBalance)}</span>
+              <span className="font-bold text-[#004f35]">{formatRupiah(totalDepositBalance)}</span>
             </span>
-            <span className="text-slate-300">•</span>
+            <span className="text-[#c4c5d7]">•</span>
             <span>
               Kasbon:{' '}
-              <span className="font-bold text-amber-700 font-mono">{formatRupiah(totalActiveDebt)}</span>
+              <span className="font-bold text-[#855300]">{formatRupiah(totalActiveDebt)}</span>
             </span>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={handleSyncAllDebts}
-            className="px-3.5 py-2 bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-xs transition"
+            className="px-3.5 py-2 bg-[#ffddb8]/70 text-[#2a1700] hover:bg-[#ffddb8] rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-2xs transition cursor-pointer"
             title="Sinkronkan saldo kasbon seluruh pelanggan dengan riwayat transaksi nyata"
           >
-            <RotateCcw size={14} className="text-amber-700" />
+            <RotateCcw size={14} className="text-[#855300]" />
             <span>Sinkronkan Kasbon</span>
           </button>
 
           <button
             id="export-customers-excel-btn"
             onClick={() => exportCustomersToExcel(filteredCustomers, storeSettings)}
-            className="px-3.5 py-2 bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-xs transition"
+            className="px-3.5 py-2 bg-[#eaedff] text-[#131b2e] hover:bg-[#e2e7ff] rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-2xs transition cursor-pointer"
           >
-            <FileSpreadsheet size={15} className="text-slate-600" />
+            <FileSpreadsheet size={15} className="text-[#004f35]" />
             <span>Ekspor Excel</span>
           </button>
 
           <button
             id="open-add-customer-modal-btn"
             onClick={openAddModal}
-            className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-xs transition"
+            className="px-4 py-2 bg-[#1d4ed8] hover:bg-[#0037b0] text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-xs transition cursor-pointer"
           >
             <UserPlus size={16} />
             <span>+ Tambah Pelanggan</span>
@@ -470,39 +470,39 @@ export const CustomersView: React.FC = () => {
 
       {/* Sync Notice Toast Banner */}
       {syncNotice && (
-        <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-2xl text-xs flex items-center justify-between gap-2 shadow-xs animate-in fade-in">
+        <div className="p-3 bg-[#006a48]/10 border border-[#006a48]/30 text-[#004f35] rounded-2xl text-xs flex items-center justify-between gap-2 shadow-xs">
           <div className="flex items-center gap-2">
-            <CheckCircle2 size={16} className="text-emerald-600 shrink-0" />
+            <CheckCircle2 size={16} className="text-[#004f35] shrink-0" />
             <span className="font-medium">{syncNotice}</span>
           </div>
-          <button onClick={() => setSyncNotice(null)} className="text-emerald-600 hover:text-emerald-900 p-1">
+          <button onClick={() => setSyncNotice(null)} className="text-[#004f35] hover:opacity-70 p-1">
             <X size={14} />
           </button>
         </div>
       )}
 
       {/* Filter & Search Bar */}
-      <div className="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+      <div className="bg-white p-3.5 rounded-2xl border border-[#c4c5d7]/30 shadow-sm space-y-3">
         <div className="flex flex-col sm:flex-row items-center gap-3">
           <div className="relative flex-1 w-full">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#747686]" size={16} />
             <input
               id="customer-search-input"
               type="text"
               placeholder="Cari nama pelanggan, toko reseller, nomor WA, alamat..."
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:ring-2 focus:ring-blue-500"
+              className="w-full pl-10 pr-4 py-2 bg-[#f2f3ff] border border-[#c4c5d7]/50 rounded-xl text-xs text-[#131b2e] focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#1d4ed8]"
             />
           </div>
 
           <div className="flex items-center gap-1.5 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0">
             <button
               onClick={() => setFilterDepositOnly(!filterDepositOnly)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition whitespace-nowrap flex items-center gap-1.5 ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
                 filterDepositOnly
-                  ? 'bg-emerald-700 text-white shadow-xs'
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                  ? 'bg-[#006a48] text-white shadow-xs'
+                  : 'bg-[#f2f3ff] text-[#434655] hover:bg-[#e2e7ff]'
               }`}
             >
               <Wallet size={14} />
@@ -511,10 +511,10 @@ export const CustomersView: React.FC = () => {
 
             <button
               onClick={() => setFilterDebtOnly(!filterDebtOnly)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition whitespace-nowrap flex items-center gap-1.5 ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
                 filterDebtOnly
-                  ? 'bg-amber-600 text-white shadow-xs'
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                  ? 'bg-[#855300] text-white shadow-xs'
+                  : 'bg-[#f2f3ff] text-[#434655] hover:bg-[#e2e7ff]'
               }`}
             >
               <AlertCircle size={14} />
@@ -524,24 +524,24 @@ export const CustomersView: React.FC = () => {
         </div>
 
         {/* Customer Type Category Tabs */}
-        <div className="flex items-center gap-2 border-t border-slate-100 pt-2.5 overflow-x-auto">
-          <span className="text-xs font-semibold text-slate-500 whitespace-nowrap">Kategori:</span>
+        <div className="flex items-center gap-2 border-t border-[#c4c5d7]/30 pt-2.5 overflow-x-auto">
+          <span className="text-xs font-semibold text-[#434655] whitespace-nowrap">Kategori:</span>
           <button
             onClick={() => setTypeFilter('ALL')}
-            className={`px-3 py-1 rounded-lg text-xs font-semibold transition whitespace-nowrap ${
+            className={`px-3 py-1 rounded-lg text-xs font-semibold transition whitespace-nowrap cursor-pointer ${
               typeFilter === 'ALL'
-                ? 'bg-blue-600 text-white shadow-2xs'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                ? 'bg-[#1d4ed8] text-white shadow-2xs'
+                : 'bg-[#f2f3ff] text-[#434655] hover:bg-[#e2e7ff]'
             }`}
           >
             Semua ({customers.length})
           </button>
           <button
             onClick={() => setTypeFilter('RESELLER')}
-            className={`px-3 py-1 rounded-lg text-xs font-semibold transition whitespace-nowrap flex items-center gap-1 ${
+            className={`px-3 py-1 rounded-lg text-xs font-semibold transition whitespace-nowrap flex items-center gap-1 cursor-pointer ${
               typeFilter === 'RESELLER'
-                ? 'bg-amber-600 text-white shadow-2xs'
-                : 'bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100'
+                ? 'bg-[#855300] text-white shadow-2xs'
+                : 'bg-[#ffddb8]/60 text-[#2a1700] hover:bg-[#ffddb8]'
             }`}
           >
             <Store size={13} />
@@ -549,10 +549,10 @@ export const CustomersView: React.FC = () => {
           </button>
           <button
             onClick={() => setTypeFilter('UMUM')}
-            className={`px-3 py-1 rounded-lg text-xs font-semibold transition whitespace-nowrap flex items-center gap-1 ${
+            className={`px-3 py-1 rounded-lg text-xs font-semibold transition whitespace-nowrap flex items-center gap-1 cursor-pointer ${
               typeFilter === 'UMUM'
-                ? 'bg-slate-800 text-white shadow-2xs'
-                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                ? 'bg-[#0037b0] text-white shadow-2xs'
+                : 'bg-[#f2f3ff] text-[#434655] hover:bg-[#e2e7ff]'
             }`}
           >
             <User size={13} />

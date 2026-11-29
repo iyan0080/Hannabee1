@@ -128,58 +128,58 @@ export const TransactionsView: React.FC = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto p-3 sm:p-5 space-y-5">
+    <div className="max-w-[1440px] mx-auto px-3 sm:px-6 py-4 sm:py-5 space-y-5">
       
       {/* Header & Export Actions */}
-      <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-white p-4 sm:p-5 rounded-2xl border border-[#c4c5d7]/30 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="w-8 h-8 rounded-lg bg-teal-100 text-teal-800 flex items-center justify-center font-bold">
+            <span className="w-8 h-8 rounded-lg bg-[#dce1ff] text-[#0037b0] flex items-center justify-center font-bold">
               🧾
             </span>
-            <h2 className="text-base sm:text-lg font-bold text-slate-900">
+            <h2 className="font-display text-base sm:text-lg font-bold text-[#131b2e]">
               Riwayat Transaksi Penjualan
             </h2>
           </div>
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="text-xs text-[#434655] mt-1 tabular-nums">
             Total {filteredTransactions.length} transaksi ({formatRupiah(totalFilteredAmount)} total omzet setelah dikurangi retur)
           </p>
         </div>
 
-        {/* Export Buttons - 1 Kolom (Atas dan Bawah) */}
+        {/* Export Buttons */}
         <div className="flex flex-col gap-1.5 w-full sm:w-52 shrink-0">
           <button
             id="sync-all-debt-btn"
             onClick={handleSyncAllDebts}
-            className="w-full px-3 py-1.5 bg-amber-50 text-amber-900 border border-amber-300 hover:bg-amber-100 rounded-xl text-xs font-semibold flex items-center justify-center sm:justify-start gap-2 shadow-2xs transition"
+            className="w-full px-3 py-1.5 bg-[#ffddb8]/70 text-[#2a1700] hover:bg-[#ffddb8] rounded-xl text-xs font-semibold flex items-center justify-center sm:justify-start gap-2 shadow-2xs transition cursor-pointer"
             title="Sinkronkan saldo kasbon seluruh pelanggan dengan riwayat transaksi nyata"
           >
-            <RotateCcw size={14} className="text-amber-700 shrink-0" />
+            <RotateCcw size={14} className="text-[#855300] shrink-0" />
             <span>Sinkronkan Kasbon</span>
           </button>
 
           <button
             id="export-trx-excel-btn"
             onClick={() => exportTransactionsToExcel(filteredTransactions, storeSettings)}
-            className="w-full px-3 py-1.5 bg-emerald-50 text-emerald-800 border border-emerald-300 hover:bg-emerald-100 rounded-xl text-xs font-semibold flex items-center justify-center sm:justify-start gap-2 shadow-2xs transition"
+            className="w-full px-3 py-1.5 bg-[#f2f3ff] text-[#131b2e] hover:bg-[#e2e7ff] rounded-xl text-xs font-semibold flex items-center justify-center sm:justify-start gap-2 shadow-2xs transition cursor-pointer"
           >
-            <FileSpreadsheet size={14} className="text-emerald-700 shrink-0" />
+            <FileSpreadsheet size={14} className="text-[#004f35] shrink-0" />
             <span>Ekspor Excel (.xlsx)</span>
           </button>
 
           <button
             id="export-trx-pdf-btn"
             onClick={() => exportTransactionsToPDF(filteredTransactions, storeSettings, 'Daftar Transaksi')}
-            className="w-full px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-semibold flex items-center justify-center sm:justify-start gap-2 shadow-2xs transition"
+            className="w-full px-3 py-1.5 bg-[#1d4ed8] hover:bg-[#0037b0] text-white rounded-xl text-xs font-semibold flex items-center justify-center sm:justify-start gap-2 shadow-2xs transition cursor-pointer"
           >
-            <FileText size={14} className="text-slate-300 shrink-0" />
+            <FileText size={14} className="text-white/90 shrink-0" />
             <span>Cetak PDF Transaksi</span>
           </button>
 
           <button
             id="export-trx-copy-wa-btn"
             onClick={handleCopyTransactionsSummary}
-            className="w-full px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold flex items-center justify-center sm:justify-start gap-2 shadow-2xs transition"
+            className="w-full px-3 py-1.5 bg-[#006a48] hover:bg-[#004f35] text-white rounded-xl text-xs font-semibold flex items-center justify-center sm:justify-start gap-2 shadow-2xs transition cursor-pointer"
             title="Salin ringkasan transaksi ke WhatsApp"
           >
             {copiedWa ? <Check size={14} className="shrink-0" /> : <Copy size={14} className="shrink-0" />}
@@ -190,49 +190,49 @@ export const TransactionsView: React.FC = () => {
 
       {/* Discrepancy Banner Alert */}
       {hasAnyDebtDiscrepancy && (
-        <div className="bg-amber-50 border border-amber-300 p-3.5 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
+        <div className="bg-[#ffddb8]/60 border border-[#fea619]/40 p-3.5 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
           <div className="flex items-start gap-2.5">
-            <AlertCircle size={18} className="text-amber-700 shrink-0 mt-0.5" />
+            <AlertCircle size={18} className="text-[#855300] shrink-0 mt-0.5" />
             <div>
-              <p className="text-xs font-bold text-amber-950">
+              <p className="text-xs font-bold text-[#2a1700]">
                 Perhatian: Sisa Total Kasbon Pelanggan Tidak Sesuai Riwayat Transaksi
               </p>
-              <p className="text-[11px] text-amber-800 mt-0.5 leading-relaxed">
-                Ditemukan selisih antara saldo kasbon di profil pelanggan dengan sisa riwayat nota transaksi (contoh: nota kasbon WRG-20261005-4535). Klik tombol di samping untuk menyamakan dan memperbaiki seluruh data kasbon secara instan.
+              <p className="text-[11px] text-[#434655] mt-0.5 leading-relaxed">
+                Ditemukan selisih antara saldo kasbon di profil pelanggan dengan sisa riwayat nota transaksi. Klik tombol di samping untuk menyamakan dan memperbaiki seluruh data kasbon secara instan.
               </p>
             </div>
           </div>
           <button
             onClick={handleSyncAllDebts}
-            className="px-3.5 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold shrink-0 shadow-xs transition flex items-center gap-1.5 cursor-pointer"
+            className="px-3.5 py-2 bg-[#855300] hover:bg-[#684000] text-white rounded-xl text-xs font-bold shrink-0 shadow-xs transition flex items-center gap-1.5 cursor-pointer"
           >
             <RotateCcw size={13} />
-            <span>Perbaiki & Sinkronkan Kasbon</span>
+            <span>Perbaiki &amp; Sinkronkan Kasbon</span>
           </button>
         </div>
       )}
 
       {/* Sync Feedback Toast Banner */}
       {syncFeedback && (
-        <div className="bg-emerald-50 border border-emerald-300 text-emerald-900 px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2 shadow-2xs animate-in fade-in">
-          <CheckCircle2 size={16} className="text-emerald-600 shrink-0" />
+        <div className="bg-[#006a48]/10 border border-[#006a48]/30 text-[#004f35] px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2 shadow-2xs">
+          <CheckCircle2 size={16} className="text-[#004f35] shrink-0" />
           <span>{syncFeedback}</span>
         </div>
       )}
 
       {/* Filter & Search Bar */}
-      <div className="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+      <div className="bg-white p-3.5 rounded-2xl border border-[#c4c5d7]/30 shadow-sm space-y-3">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {/* Search */}
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[#747686]" size={16} />
             <input
               id="trx-search-input"
               type="text"
               placeholder="Cari nota, pelanggan, alasan batal/retur, menu..."
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              className="w-full pl-9 pr-3 py-1.5 bg-[#f2f3ff] border border-[#c4c5d7]/50 rounded-xl text-xs text-[#131b2e] focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#1d4ed8]"
             />
           </div>
 
@@ -241,7 +241,7 @@ export const TransactionsView: React.FC = () => {
             id="trx-status-filter"
             value={statusFilter}
             onChange={e => setStatusFilter(e.target.value as any)}
-            className="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium"
+            className="px-3 py-1.5 bg-[#f2f3ff] border border-[#c4c5d7]/50 rounded-xl text-xs text-[#131b2e] focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#1d4ed8] font-medium"
           >
             <option value="ALL">Semua Status Transaksi</option>
             <option value="LUNAS">✅ Lunas Saja</option>
@@ -255,7 +255,7 @@ export const TransactionsView: React.FC = () => {
             id="trx-method-filter"
             value={methodFilter}
             onChange={e => setMethodFilter(e.target.value as any)}
-            className="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium"
+            className="px-3 py-1.5 bg-[#f2f3ff] border border-[#c4c5d7]/50 rounded-xl text-xs text-[#131b2e] focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#1d4ed8] font-medium"
           >
             <option value="ALL">Semua Metode Pembayaran</option>
             <option value="TUNAI">💵 Tunai</option>
@@ -268,21 +268,21 @@ export const TransactionsView: React.FC = () => {
       </div>
 
       {/* Transactions Table / List */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+      <div className="bg-white rounded-2xl border border-[#c4c5d7]/30 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-left">
-            <thead className="bg-slate-900 text-white uppercase text-[10px] tracking-wider font-semibold">
+            <thead className="bg-[#f2f3ff] border-b border-[#c4c5d7]/40 text-[#434655] uppercase text-[10px] tracking-wider font-semibold">
               <tr>
-                <th className="px-4 py-3">No. Nota & Waktu</th>
+                <th className="px-4 py-3">No. Nota &amp; Waktu</th>
                 <th className="px-4 py-3">Pelanggan</th>
                 <th className="px-4 py-3">Item Menu / Varian</th>
                 <th className="px-4 py-3 text-right">Nilai Transaksi (Setelah Retur)</th>
                 <th className="px-4 py-3 text-right">Laba Kotor</th>
-                <th className="px-4 py-3 text-center">Metode & Status</th>
+                <th className="px-4 py-3 text-center">Metode &amp; Status</th>
                 <th className="px-4 py-3 text-center">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-[#c4c5d7]/25">
               {filteredTransactions.map(trx => {
                 const isKasbon = trx.paymentMethod === 'KASBON' || trx.status === 'BELUM_LUNAS';
                 const isCancelled = trx.status === 'BATAL';

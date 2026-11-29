@@ -67,9 +67,8 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ initialSubTab = 'profi
   return (
     <div className="space-y-4">
       {/* Top Sub-Navigation Header Bar */}
-      <div className="bg-white border-b border-slate-200/80 sticky top-0 z-20 shadow-xs">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6">
-          {/* Clean Segmented Tab Selection Bar */}
+      <div className="bg-white/95 backdrop-blur-md border-b border-[#c4c5d7]/30 sticky top-16 z-20 shadow-2xs">
+        <div className="max-w-[1440px] mx-auto px-3 sm:px-6">
           <div className="flex space-x-1.5 overflow-x-auto py-2.5 scrollbar-none">
             {subTabs.map(tab => {
               const isActive = activeSubTab === tab.id;
@@ -78,20 +77,20 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ initialSubTab = 'profi
                   key={tab.id}
                   id={`report-tab-${tab.id}`}
                   onClick={() => setActiveSubTab(tab.id)}
-                  className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition cursor-pointer ${
+                  className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer ${
                     isActive
-                      ? 'bg-slate-900 text-white font-semibold shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                      ? 'bg-[#1d4ed8] text-white shadow-xs'
+                      : 'text-[#434655] hover:text-[#131b2e] hover:bg-[#eaedff]'
                   }`}
                 >
-                  <span className={isActive ? 'text-white' : 'text-slate-500'}>
+                  <span className={isActive ? 'text-white' : 'text-[#434655]'}>
                     {tab.icon}
                   </span>
                   <span>{tab.label}</span>
                   {tab.badge && (
                     <span
-                      className={`px-1.5 py-0.2 rounded-md text-[10px] font-bold font-mono ${
-                        isActive ? 'bg-white/20 text-white' : 'bg-amber-100 text-amber-800'
+                      className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold tabular-nums ${
+                        isActive ? 'bg-white/20 text-white' : 'bg-[#fea619] text-[#2a1700]'
                       }`}
                     >
                       {tab.badge}

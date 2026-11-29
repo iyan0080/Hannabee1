@@ -50,28 +50,28 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 overflow-y-auto cursor-pointer"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#131b2e]/50 backdrop-blur-xs p-4 overflow-y-auto cursor-pointer"
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200 flex flex-col max-h-[90vh] cursor-default"
+        className="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-[#c4c5d7]/40 flex flex-col max-h-[90vh] cursor-default"
         onClick={e => e.stopPropagation()}
       >
         {/* Modal Header */}
-        <div className="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between no-print">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold">
+        <div className="bg-[#0037b0] text-white px-5 py-3.5 flex items-center justify-between no-print">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-[#6ffbbe]/20 text-[#6ffbbe] flex items-center justify-center font-bold">
               ✓
             </div>
             <div>
-              <h3 className="font-semibold text-sm">Struk Transaksi</h3>
-              <p className="text-xs text-slate-400 font-mono">{transaction.invoiceNumber}</p>
+              <h3 className="font-display font-semibold text-sm">Struk Transaksi</h3>
+              <p className="text-xs text-[#cad3ff] font-mono">{transaction.invoiceNumber}</p>
             </div>
           </div>
           <button
             id="close-receipt-btn"
             onClick={onClose}
-            className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition"
+            className="text-white/80 hover:text-white p-1 rounded-lg hover:bg-white/15 transition cursor-pointer"
           >
             <X size={18} />
           </button>

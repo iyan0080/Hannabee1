@@ -198,23 +198,23 @@ export const BackupRestoreSection: React.FC = () => {
       )}
 
       {/* Main Backup Card */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+      <div className="bg-white rounded-2xl border border-[#c4c5d7]/30 shadow-sm overflow-hidden">
         {/* Card Header with Tabs */}
-        <div className="p-4 sm:p-5 border-b border-slate-100 bg-gradient-to-r from-slate-900 via-slate-800 to-blue-950 text-white">
+        <div className="p-4 sm:p-5 border-b border-[#c4c5d7]/30 bg-[#0037b0] text-white">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-blue-500/20 border border-blue-400/30 text-blue-400 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl bg-white/15 border border-white/25 text-white flex items-center justify-center shrink-0">
                 <Database size={22} />
               </div>
               <div>
-                <h3 className="font-bold text-sm sm:text-base text-white flex items-center gap-2">
-                  <span>Pusat Cadangan Data & Keamanan Warung</span>
-                  <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                <h3 className="font-display font-bold text-sm sm:text-base text-white flex items-center gap-2 flex-wrap">
+                  <span>Pusat Cadangan Data &amp; Keamanan Warung</span>
+                  <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-[#6ffbbe]/20 text-[#6ffbbe] border border-[#6ffbbe]/30">
                     Proteksi Lengkap
                   </span>
                 </h3>
-                <p className="text-xs text-slate-300 mt-0.5">
-                  Cadangkan data pelanggan, menu, penjualan, dan kas ke format JSON & penyimpanan lokal HP.
+                <p className="text-xs text-[#cad3ff] mt-0.5">
+                  Cadangkan data pelanggan, menu, penjualan, dan kas ke format JSON &amp; penyimpanan lokal HP.
                 </p>
               </div>
             </div>
@@ -224,7 +224,7 @@ export const BackupRestoreSection: React.FC = () => {
               id="backup-sekarang-main-btn"
               onClick={() => handleManualBackup('ALL')}
               disabled={isProcessing}
-              className="px-4 py-2.5 bg-blue-500 hover:bg-blue-600 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-md transition shrink-0 active:scale-95"
+              className="px-4 py-2.5 bg-white hover:bg-[#eaedff] text-[#0037b0] rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition shrink-0 active:scale-95 cursor-pointer"
             >
               <ArrowDownToLine size={16} />
               <span>Backup Sekarang (JSON)</span>
@@ -232,25 +232,25 @@ export const BackupRestoreSection: React.FC = () => {
           </div>
 
           {/* Navigation Pills */}
-          <div className="flex gap-2 mt-4 pt-3 border-t border-slate-700/60 overflow-x-auto pb-1">
+          <div className="flex gap-2 mt-4 pt-3 border-t border-white/15 overflow-x-auto pb-1">
             <button
               onClick={() => setActiveTab('AUTO_MANUAL')}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap ${
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
                 activeTab === 'AUTO_MANUAL'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700'
+                  ? 'bg-white text-[#0037b0] shadow-xs'
+                  : 'bg-white/15 text-white hover:bg-white/25'
               }`}
             >
               <Smartphone size={14} />
-              <span>Cadangan & Auto-Backup 00.00 WIB</span>
+              <span>Cadangan &amp; Auto-Backup 00.00 WIB</span>
             </button>
 
             <button
               onClick={() => setActiveTab('SNAPSHOTS')}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap ${
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
                 activeTab === 'SNAPSHOTS'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700'
+                  ? 'bg-white text-[#0037b0] shadow-xs'
+                  : 'bg-white/15 text-white hover:bg-white/25'
               }`}
             >
               <History size={14} />
@@ -259,10 +259,10 @@ export const BackupRestoreSection: React.FC = () => {
 
             <button
               onClick={() => setActiveTab('RESTORE')}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap ${
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
                 activeTab === 'RESTORE'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700'
+                  ? 'bg-white text-[#0037b0] shadow-xs'
+                  : 'bg-white/15 text-white hover:bg-white/25'
               }`}
             >
               <Upload size={14} />

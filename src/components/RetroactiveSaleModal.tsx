@@ -765,29 +765,29 @@ export const RetroactiveSaleModal: React.FC<RetroactiveSaleModalProps> = ({
             </div>
 
             {/* Right Column: Ringkasan Biaya & Laba */}
-            <div className="bg-slate-900 text-white p-4 rounded-xl space-y-2.5 flex flex-col justify-between">
+            <div className="bg-[#0037b0] text-white p-4 rounded-xl space-y-2.5 flex flex-col justify-between">
               <div>
-                <h4 className="font-bold text-teal-300 text-xs tracking-wider uppercase mb-2">
+                <h4 className="font-bold text-[#6ffbbe] text-xs tracking-wider uppercase mb-2">
                   Ringkasan Transaksi Susulan
                 </h4>
 
-                <div className="space-y-1.5 text-xs text-slate-300">
+                <div className="space-y-1.5 text-xs text-[#cad3ff]">
                   <div className="flex justify-between">
                     <span>Subtotal Menu:</span>
-                    <span className="font-mono font-semibold text-white">{formatRupiah(subtotal)}</span>
+                    <span className="font-mono font-semibold text-white tabular-nums">{formatRupiah(subtotal)}</span>
                   </div>
 
                   {/* Diskon */}
-                  <div className="flex items-center justify-between pt-1 border-t border-slate-800">
+                  <div className="flex items-center justify-between pt-1 border-t border-white/15">
                     <div className="flex items-center gap-1">
                       <span>Diskon:</span>
                       <select
                         value={discountType}
                         onChange={e => setDiscountType(e.target.value as DiscountType)}
-                        className="bg-slate-800 text-white text-[10px] px-1.5 py-0.5 rounded border border-slate-700"
+                        className="bg-white/15 text-white text-[10px] px-1.5 py-0.5 rounded border border-white/25"
                       >
-                        <option value="NOMINAL">Rp</option>
-                        <option value="PERCENTAGE">%</option>
+                        <option value="NOMINAL" className="text-[#131b2e]">Rp</option>
+                        <option value="PERCENTAGE" className="text-[#131b2e]">%</option>
                       </select>
                       <input
                         type="number"
@@ -795,24 +795,24 @@ export const RetroactiveSaleModal: React.FC<RetroactiveSaleModalProps> = ({
                         value={discountInput || ''}
                         onChange={e => setDiscountInput(parseFloat(e.target.value) || 0)}
                         placeholder="0"
-                        className="w-16 bg-slate-800 text-white text-xs px-1.5 py-0.5 rounded border border-slate-700 text-right font-mono"
+                        className="w-16 bg-white/15 text-white text-xs px-1.5 py-0.5 rounded border border-white/25 text-right font-mono tabular-nums"
                       />
                     </div>
-                    <span className="font-mono text-red-400 font-semibold">
+                    <span className="font-mono text-[#ffdad6] font-semibold tabular-nums">
                       -{formatRupiah(calculatedDiscount)}
                     </span>
                   </div>
 
                   {/* Total HPP */}
-                  <div className="flex justify-between pt-1 border-t border-slate-800 text-[11px] text-slate-400">
+                  <div className="flex justify-between pt-1 border-t border-white/15 text-[11px] text-[#cad3ff]">
                     <span>Total HPP / Modal:</span>
-                    <span className="font-mono">{formatRupiah(totalCost)}</span>
+                    <span className="font-mono tabular-nums">{formatRupiah(totalCost)}</span>
                   </div>
 
                   {/* Estimasi Laba Kotor */}
-                  <div className="flex justify-between text-teal-400 font-semibold">
+                  <div className="flex justify-between text-[#6ffbbe] font-semibold">
                     <span>Estimasi Laba Kotor:</span>
-                    <span className="font-mono">{formatRupiah(grossProfit)}</span>
+                    <span className="font-mono tabular-nums">{formatRupiah(grossProfit)}</span>
                   </div>
                 </div>
               </div>

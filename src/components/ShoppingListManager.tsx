@@ -975,38 +975,38 @@ export const ShoppingListManager: React.FC = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto p-3 sm:p-6 space-y-5">
+    <div className="max-w-[1440px] mx-auto px-3 sm:px-6 py-4 sm:py-5 space-y-5">
       
       {/* Notice Banner */}
       {archiveNotice && (
-        <div className="bg-emerald-600 text-white px-4 py-3 rounded-2xl shadow-md text-xs font-bold flex items-center justify-between animate-in slide-in-from-top duration-200">
+        <div className="bg-[#006a48] text-white px-4 py-3 rounded-2xl shadow-md text-xs font-bold flex items-center justify-between animate-in slide-in-from-top duration-200">
           <div className="flex items-center gap-2">
             <CheckCircle2 size={16} />
             <span>{archiveNotice}</span>
           </div>
-          <button onClick={() => setArchiveNotice(null)} className="text-emerald-100 hover:text-white p-0.5">
+          <button onClick={() => setArchiveNotice(null)} className="text-white/80 hover:text-white p-0.5">
             <X size={16} />
           </button>
         </div>
       )}
 
       {/* 1. Top Header Card */}
-      <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-4">
+      <div className="bg-white p-4 sm:p-5 rounded-2xl border border-[#c4c5d7]/30 shadow-sm space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <span className="w-10 h-10 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center font-bold shadow-2xs">
+            <span className="w-10 h-10 rounded-xl bg-[#dce1ff] text-[#0037b0] flex items-center justify-center font-bold shadow-2xs">
               <ClipboardList size={22} />
             </span>
             <div>
-              <h1 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
-                <span>Catatan Belanja Barang & Bahan Baku</span>
+              <h1 className="font-display text-base sm:text-lg font-bold text-[#131b2e] flex items-center gap-2">
+                <span>Catatan Belanja Barang &amp; Bahan Baku</span>
                 {urgentCount > 0 && activeTab === 'ACTIVE' && (
-                  <span className="text-[11px] font-bold bg-red-100 text-red-700 px-2 py-0.5 rounded-full animate-pulse border border-red-200">
-                    🔴 {urgentCount} Bahan Habis!
+                  <span className="text-[11px] font-bold bg-[#ffdad6] text-[#93000a] px-2 py-0.5 rounded-full animate-pulse">
+                    {urgentCount} Bahan Habis
                   </span>
                 )}
               </h1>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-[#434655]">
                 Rencanakan belanja bahan baku warung, input realisasi nota beli, dan simpan riwayat belanja lengkap dengan tanggal belanja.
               </p>
             </div>
@@ -1019,10 +1019,10 @@ export const ShoppingListManager: React.FC = () => {
                 <button
                   id="shopping-mode-toggle-btn"
                   onClick={() => setMarketChecklistMode(!marketChecklistMode)}
-                  className={`px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-2xs ${
+                  className={`px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-2xs cursor-pointer ${
                     marketChecklistMode
-                      ? 'bg-amber-500 text-white'
-                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                      ? 'bg-[#fea619] text-[#2a1700]'
+                      : 'bg-[#f2f3ff] text-[#131b2e] hover:bg-[#e2e7ff]'
                   }`}
                   title="Mode checklist cepat saat belanja di pasar"
                 >
@@ -1030,11 +1030,10 @@ export const ShoppingListManager: React.FC = () => {
                   <span>{marketChecklistMode ? 'Mode Biasa' : 'Mode Belanja Pasar'}</span>
                 </button>
 
-                {/* Main WhatsApp Button */}
                 <button
                   id="shopping-open-wa-modal-btn"
                   onClick={() => handleOpenWhatsAppModal()}
-                  className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-2xs group"
+                  className="px-3.5 py-2 bg-[#006a48] hover:bg-[#004f35] text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-2xs group cursor-pointer"
                   title="Buka panel kirim catatan belanja ke WhatsApp"
                 >
                   <MessageCircle size={16} className="group-hover:scale-110 transition-transform" />
@@ -1044,17 +1043,17 @@ export const ShoppingListManager: React.FC = () => {
                 <button
                   id="shopping-copy-wa-btn"
                   onClick={handleQuickCopyWhatsAppList}
-                  className="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-2xs"
+                  className="px-3 py-2 bg-[#eaedff] hover:bg-[#e2e7ff] text-[#131b2e] rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-2xs cursor-pointer"
                   title="Salin cepat teks catatan belanja ke clipboard"
                 >
-                  {copiedWa ? <Check size={15} className="text-emerald-600" /> : <Copy size={15} />}
+                  {copiedWa ? <Check size={15} className="text-[#004f35]" /> : <Copy size={15} className="text-[#0037b0]" />}
                   <span>{copiedWa ? 'Tersalin!' : 'Salin Teks'}</span>
                 </button>
 
                 {purchasedItems.length > 0 && (
                   <button
                     onClick={() => handleOpenArchiveModal()}
-                    className="px-3.5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-2xs"
+                    className="px-3.5 py-2 bg-[#004f35] hover:bg-[#006a48] text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-2xs cursor-pointer"
                     title="Simpan barang selesai dibeli ke history lengkap dengan tanggal belanja"
                   >
                     <Archive size={15} />
@@ -1065,29 +1064,28 @@ export const ShoppingListManager: React.FC = () => {
                 <button
                   id="shopping-export-excel-btn"
                   onClick={handleExportExcel}
-                  className="px-3 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-2xs"
+                  className="px-3 py-2 bg-[#f2f3ff] hover:bg-[#e2e7ff] text-[#131b2e] rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-2xs cursor-pointer"
                   title="Unduh Excel catatan belanja aktif"
                 >
-                  <FileSpreadsheet size={15} className="text-emerald-400" />
+                  <FileSpreadsheet size={15} className="text-[#004f35]" />
                   <span>Excel</span>
                 </button>
 
-                {/* Gemini AI Smart Shopping Advisor Button */}
                 <button
                   id="shopping-gemini-advisor-btn"
                   onClick={handleGetAiShoppingAdvice}
                   disabled={isAiShoppingLoading}
-                  className="px-3 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-2xs group cursor-pointer disabled:opacity-50"
+                  className="px-3 py-2 bg-[#0037b0] hover:bg-[#1d4ed8] text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-2xs group cursor-pointer disabled:opacity-50"
                   title="Minta saran prioritas & tips hemat belanja bahan dari Gemini AI"
                 >
-                  <Sparkles size={15} className={`text-amber-300 ${isAiShoppingLoading ? 'animate-spin' : ''}`} />
+                  <Sparkles size={15} className={`text-[#fea619] ${isAiShoppingLoading ? 'animate-spin' : ''}`} />
                   <span>{isAiShoppingLoading ? 'Menilai...' : 'Saran AI Belanja'}</span>
                 </button>
 
                 <button
                   id="shopping-add-item-btn"
                   onClick={handleOpenAddModal}
-                  className="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-xs"
+                  className="px-3.5 py-2 bg-[#1d4ed8] hover:bg-[#0037b0] text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-xs cursor-pointer"
                 >
                   <Plus size={16} />
                   <span>+ Tambah Belanja</span>
@@ -1097,16 +1095,16 @@ export const ShoppingListManager: React.FC = () => {
               <>
                 <button
                   onClick={handleExportHistoryExcel}
-                  className="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-2xs"
+                  className="px-3.5 py-2 bg-[#eaedff] hover:bg-[#e2e7ff] text-[#131b2e] rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-2xs cursor-pointer"
                   title="Unduh rekapan Excel seluruh riwayat belanja"
                 >
-                  <FileSpreadsheet size={15} className="text-emerald-400" />
+                  <FileSpreadsheet size={15} className="text-[#004f35]" />
                   <span>Export History Excel</span>
                 </button>
 
                 <button
                   onClick={() => { setActiveTab('ACTIVE'); handleOpenAddModal(); }}
-                  className="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-xs"
+                  className="px-3.5 py-2 bg-[#1d4ed8] hover:bg-[#0037b0] text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-xs cursor-pointer"
                 >
                   <Plus size={16} />
                   <span>+ Belanja Baru</span>
@@ -1117,24 +1115,24 @@ export const ShoppingListManager: React.FC = () => {
         </div>
 
         {/* Navigation Tabs: Daftar Belanja Aktif vs Riwayat / History Belanja */}
-        <div className="flex items-center gap-2 border-t border-slate-100 pt-3">
+        <div className="flex items-center gap-2 border-t border-[#c4c5d7]/30 pt-3">
           <button
             onClick={() => setActiveTab('ACTIVE')}
             className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition cursor-pointer ${
               activeTab === 'ACTIVE'
-                ? 'bg-blue-600 text-white shadow-xs'
-                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                ? 'bg-[#1d4ed8] text-white shadow-xs'
+                : 'bg-[#f2f3ff] text-[#434655] hover:bg-[#e2e7ff] hover:text-[#131b2e]'
             }`}
           >
             <ShoppingBag size={15} />
             <span>Daftar Belanja Aktif</span>
-            <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
-              activeTab === 'ACTIVE' ? 'bg-blue-700 text-white' : 'bg-slate-200 text-slate-800'
+            <span className={`text-[10px] px-1.5 py-0.2 rounded-full tabular-nums ${
+              activeTab === 'ACTIVE' ? 'bg-white/20 text-white' : 'bg-[#eaedff] text-[#131b2e]'
             }`}>
               {activeShoppingItems.length}
             </span>
             {pendingItems.length > 0 && (
-              <span className="text-[10px] bg-amber-400 text-amber-950 font-bold px-1.5 py-0.2 rounded-full hidden sm:inline-block">
+              <span className="text-[10px] bg-[#fea619] text-[#2a1700] font-bold px-1.5 py-0.2 rounded-full hidden sm:inline-block tabular-nums">
                 {pendingItems.length} butuh dibeli
               </span>
             )}
@@ -1144,19 +1142,19 @@ export const ShoppingListManager: React.FC = () => {
             onClick={() => setActiveTab('HISTORY')}
             className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition cursor-pointer ${
               activeTab === 'HISTORY'
-                ? 'bg-slate-900 text-white shadow-xs'
-                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                ? 'bg-[#1d4ed8] text-white shadow-xs'
+                : 'bg-[#f2f3ff] text-[#434655] hover:bg-[#e2e7ff] hover:text-[#131b2e]'
             }`}
           >
-            <History size={15} className={activeTab === 'HISTORY' ? 'text-amber-400' : 'text-slate-500'} />
+            <History size={15} className={activeTab === 'HISTORY' ? 'text-[#ffddb8]' : 'text-[#434655]'} />
             <span>Riwayat / History Belanja</span>
-            <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
-              activeTab === 'HISTORY' ? 'bg-slate-800 text-amber-300' : 'bg-slate-200 text-slate-800'
+            <span className={`text-[10px] px-1.5 py-0.2 rounded-full tabular-nums ${
+              activeTab === 'HISTORY' ? 'bg-white/20 text-white' : 'bg-[#eaedff] text-[#131b2e]'
             }`}>
               {archivedShoppingItems.length} item
             </span>
             {historyUniqueDatesCount > 0 && (
-              <span className="hidden md:inline-block text-[10px] text-slate-400 font-medium">
+              <span className={`hidden md:inline-block text-[10px] font-medium ${activeTab === 'HISTORY' ? 'text-[#cad3ff]' : 'text-[#747686]'}`}>
                 ({historyUniqueDatesCount} tanggal belanja)
               </span>
             )}
@@ -1640,7 +1638,7 @@ export const ShoppingListManager: React.FC = () => {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-slate-900 text-white font-bold uppercase tracking-wider text-[10px]">
+                <thead className="bg-[#f2f3ff] border-b border-[#c4c5d7]/40 text-[#434655] font-bold uppercase tracking-wider text-[10px]">
                   <tr>
                     <th className="py-3 px-4 w-10 text-center">Status</th>
                     <th className="py-3 px-4">Nama Bahan / Barang</th>
@@ -1653,7 +1651,7 @@ export const ShoppingListManager: React.FC = () => {
                     <th className="py-3 px-4 text-center">Aksi</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[#c4c5d7]/25">
                   {filteredItems.map((item) => {
                     const isPurchased = item.status === 'PURCHASED';
 
@@ -2000,8 +1998,8 @@ export const ShoppingListManager: React.FC = () => {
                   onClick={() => { setHistoryDateFilter('ALL'); setHistoryCustomDate(''); }}
                   className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
                     historyDateFilter === 'ALL'
-                      ? 'bg-slate-900 text-white'
-                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                      ? 'bg-[#1d4ed8] text-white shadow-xs'
+                      : 'bg-[#f2f3ff] text-[#434655] hover:bg-[#e2e7ff]'
                   }`}
                 >
                   Semua Tanggal
@@ -2152,40 +2150,40 @@ export const ShoppingListManager: React.FC = () => {
                 const unrecordedCount = sessionItems.filter(s => !s.isRecordedToExpense).length;
 
                 return (
-                  <div key={dateKey} className="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+                  <div key={dateKey} className="bg-white rounded-2xl border border-[#c4c5d7]/30 shadow-sm overflow-hidden">
                     {/* Session Header Card */}
-                    <div className="p-4 bg-slate-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="p-4 bg-[#0037b0] text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div className="flex items-center gap-3">
-                        <span className="w-10 h-10 rounded-xl bg-slate-800 flex items-center justify-center text-amber-400 shrink-0">
+                        <span className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-[#ffddb8] shrink-0">
                           <CalendarDays size={20} />
                         </span>
                         <div>
                           <div className="flex items-center gap-2 flex-wrap">
-                            <h3 className="font-bold text-sm text-white">
+                            <h3 className="font-display font-bold text-sm text-white">
                               {new Date(dateKey + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
                             </h3>
-                            <span className="text-[10px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full font-mono">
+                            <span className="text-[10px] bg-white/15 text-white px-2 py-0.5 rounded-full font-mono">
                               {sessionItems.length} item
                             </span>
                             {unrecordedCount === 0 ? (
-                              <span className="text-[10px] bg-emerald-900/80 text-emerald-300 px-2 py-0.5 rounded-full font-semibold border border-emerald-700">
+                              <span className="text-[10px] bg-[#6ffbbe]/20 text-[#6ffbbe] px-2 py-0.5 rounded-full font-semibold border border-[#6ffbbe]/35">
                                 ✅ Masuk Buku Kas
                               </span>
                             ) : (
-                              <span className="text-[10px] bg-amber-900/80 text-amber-300 px-2 py-0.5 rounded-full font-semibold border border-amber-700">
+                              <span className="text-[10px] bg-[#fea619]/25 text-[#ffddb8] px-2 py-0.5 rounded-full font-semibold border border-[#fea619]/40">
                                 ⏳ {unrecordedCount} belum dicatat kas
                               </span>
                             )}
                           </div>
-                          <p className="text-xs text-slate-300 mt-0.5">
-                            Total Belanja: <strong className="text-emerald-400 font-mono text-sm">{formatRupiah(sessionActual)}</strong>
+                          <p className="text-xs text-[#cad3ff] mt-0.5">
+                            Total Belanja: <strong className="text-[#6ffbbe] font-mono text-sm">{formatRupiah(sessionActual)}</strong>
                             {sessionEstimated > 0 && (
-                              <span className="ml-2 text-[11px] text-slate-400">
+                              <span className="ml-2 text-[11px] text-white/80">
                                 (Estimasi: {formatRupiah(sessionEstimated)}{' '}
                                 {sessionVariance < 0 ? (
-                                  <span className="text-emerald-300 font-bold">• Hemat {formatRupiah(Math.abs(sessionVariance))}</span>
+                                  <span className="text-[#6ffbbe] font-bold">• Hemat {formatRupiah(Math.abs(sessionVariance))}</span>
                                 ) : sessionVariance > 0 ? (
-                                  <span className="text-rose-300 font-bold">• +{formatRupiah(sessionVariance)}</span>
+                                  <span className="text-[#ffdad6] font-bold">• +{formatRupiah(sessionVariance)}</span>
                                 ) : null})
                               </span>
                             )}
@@ -2209,7 +2207,7 @@ export const ShoppingListManager: React.FC = () => {
                               setArchiveNotice(`✅ Berhasil memasukkan ${count} barang sesi ini ke Pengeluaran Kas!`);
                               setTimeout(() => setArchiveNotice(null), 3500);
                             }}
-                            className="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-2xs cursor-pointer"
+                            className="px-3 py-1.5 bg-[#fea619] hover:bg-[#855300] text-[#2a1700] hover:text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-2xs cursor-pointer"
                             title="Masukkan semua barang sesi ini ke Pengeluaran Kas"
                           >
                             <DollarSign size={13} />
@@ -2219,7 +2217,7 @@ export const ShoppingListManager: React.FC = () => {
 
                         <button
                           onClick={() => handleSendSessionWhatsAppRecap(dateKey, sessionItems)}
-                          className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-2xs cursor-pointer"
+                          className="px-3 py-1.5 bg-[#006a48] hover:bg-[#004f35] text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-2xs cursor-pointer"
                           title="Kirim rekap belanja tanggal ini ke WhatsApp"
                         >
                           <MessageCircle size={14} />
@@ -2228,7 +2226,7 @@ export const ShoppingListManager: React.FC = () => {
 
                         <button
                           onClick={() => handleRestoreSession(dateKey)}
-                          className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 transition border border-slate-700 cursor-pointer"
+                          className="px-3 py-1.5 bg-white/15 hover:bg-white/25 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 transition border border-white/20 cursor-pointer"
                           title="Kembalikan semua item tanggal ini ke Daftar Belanja Aktif"
                         >
                           <RotateCcw size={13} />
@@ -2362,10 +2360,10 @@ export const ShoppingListManager: React.FC = () => {
             </div>
           ) : (
             /* FLAT FULL TABLE VIEW */
-            <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+            <div className="bg-white rounded-2xl border border-[#c4c5d7]/30 shadow-sm overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-900 text-white font-bold uppercase tracking-wider text-[10px]">
+                  <thead className="bg-[#f2f3ff] border-b border-[#c4c5d7]/40 text-[#434655] font-bold uppercase tracking-wider text-[10px]">
                     <tr>
                       <th className="py-3 px-4 w-10 text-center">No</th>
                       <th className="py-3 px-4">Tanggal Belanja</th>
@@ -2379,7 +2377,7 @@ export const ShoppingListManager: React.FC = () => {
                       <th className="py-3 px-4 text-center">Aksi</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-[#c4c5d7]/25">
                     {filteredHistoryItems.map((item, idx) => {
                       const itemDate = item.shoppingDate || (item.purchasedAt ? item.purchasedAt.slice(0, 10) : item.createdAt.slice(0, 10));
                       const hasActual = item.actualPrice !== undefined && item.actualPrice !== null && item.actualPrice > 0;
@@ -2797,14 +2795,14 @@ export const ShoppingListManager: React.FC = () => {
             className="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200 cursor-default my-auto max-h-[90vh] flex flex-col"
             onClick={e => e.stopPropagation()}
           >
-            <div className="p-4 bg-slate-900 text-white flex justify-between items-center shrink-0">
-              <h3 className="font-bold text-sm flex items-center gap-2">
-                <ClipboardList size={18} className="text-blue-400" />
+            <div className="p-4 bg-[#0037b0] text-white flex justify-between items-center shrink-0">
+              <h3 className="font-display font-bold text-sm flex items-center gap-2">
+                <ClipboardList size={18} className="text-[#ffddb8]" />
                 <span>{editingItemId ? 'Edit Catatan Belanja' : 'Tambah Catatan Belanja Bahan Baku'}</span>
               </h3>
               <button
                 onClick={() => setShowModal(false)}
-                className="text-slate-400 hover:text-white p-1 rounded-lg"
+                className="text-white/80 hover:text-white p-1 rounded-lg cursor-pointer"
               >
                 <X size={18} />
               </button>
@@ -3582,10 +3580,10 @@ export const ShoppingListManager: React.FC = () => {
               </div>
 
               {/* Total Summary */}
-              <div className="p-3.5 bg-slate-900 text-white rounded-2xl flex items-center justify-between text-xs">
+              <div className="p-3.5 bg-[#0037b0] text-white rounded-2xl flex items-center justify-between text-xs">
                 <div>
-                  <span className="text-slate-400 text-[10px] block">Total Realisasi Belanja:</span>
-                  <span className="font-mono font-bold text-base text-emerald-400">
+                  <span className="text-[#cad3ff] text-[10px] block">Total Realisasi Belanja:</span>
+                  <span className="font-mono font-bold text-base text-[#6ffbbe] tabular-nums">
                     {formatRupiah(
                       purchasedItems
                         .filter(s => archiveSelectedIds.includes(s.id))
@@ -3593,7 +3591,7 @@ export const ShoppingListManager: React.FC = () => {
                     )}
                   </span>
                 </div>
-                <span className="text-[11px] bg-slate-800 text-slate-300 px-2.5 py-1 rounded-xl">
+                <span className="text-[11px] bg-white/15 text-white px-2.5 py-1 rounded-xl tabular-nums">
                   {archiveSelectedIds.length} item akan diarsipkan
                 </span>
               </div>

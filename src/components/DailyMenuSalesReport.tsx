@@ -494,54 +494,54 @@ export const DailyMenuSalesReport: React.FC = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto p-3 sm:p-5 space-y-5">
+    <div className="max-w-[1440px] mx-auto px-3 sm:px-6 py-4 sm:py-5 space-y-5">
       
       {/* 1. Top Header & Period Selector */}
-      <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-4">
+      <div className="bg-white p-4 sm:p-5 rounded-2xl border border-[#c4c5d7]/30 shadow-sm space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <span className="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center font-bold">
+            <span className="w-10 h-10 rounded-xl bg-[#ffddb8] text-[#2a1700] flex items-center justify-center font-bold shrink-0">
               <UtensilsCrossed size={20} />
             </span>
             <div>
-              <h2 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
-                <span>Laporan Penjualan Harian per Menu & Varian</span>
-                <span className="text-[11px] font-semibold bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full border border-amber-200">
+              <h2 className="font-display text-base sm:text-lg font-bold text-[#131b2e] flex items-center gap-2 flex-wrap">
+                <span>Laporan Penjualan Harian per Menu &amp; Varian</span>
+                <span className="text-[11px] font-semibold bg-[#ffddb8] text-[#2a1700] px-2.5 py-0.5 rounded-full">
                   {periodLabel}
                 </span>
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-[#434655] mt-0.5">
                 Pantau volume porsi terjual, omzet, modal HPP, dan rincian varian menu secara transparan.
               </p>
             </div>
           </div>
 
-          {/* Quick Action Export Buttons - 1 Kolom (Atas dan Bawah) */}
+          {/* Quick Action Export Buttons */}
           <div className="flex flex-col gap-1.5 w-full sm:w-44 shrink-0">
             <button
               id="menu-report-export-excel"
               onClick={handleExportExcel}
-              className="w-full px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-xl text-xs font-bold flex items-center justify-center sm:justify-start gap-2 transition shadow-2xs"
+              className="w-full px-3 py-1.5 bg-[#6ffbbe]/35 hover:bg-[#6ffbbe]/55 text-[#004f35] border border-[#4edea3] rounded-xl text-xs font-bold flex items-center justify-center sm:justify-start gap-2 transition shadow-2xs cursor-pointer"
               title="Unduh data penjualan menu & varian ke Excel"
             >
-              <FileSpreadsheet size={14} className="text-emerald-700 shrink-0" />
+              <FileSpreadsheet size={14} className="text-[#004f35] shrink-0" />
               <span>Ekspor Excel</span>
             </button>
 
             <button
               id="menu-report-export-pdf"
               onClick={handleExportPDF}
-              className="w-full px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold flex items-center justify-center sm:justify-start gap-2 transition shadow-2xs"
+              className="w-full px-3 py-1.5 bg-[#1d4ed8] hover:bg-[#0037b0] text-white rounded-xl text-xs font-bold flex items-center justify-center sm:justify-start gap-2 transition shadow-2xs cursor-pointer"
               title="Cetak format PDF rapi"
             >
-              <FileText size={14} className="text-slate-300 shrink-0" />
+              <FileText size={14} className="text-white/90 shrink-0" />
               <span>Cetak PDF</span>
             </button>
 
             <button
               id="menu-report-copy-wa"
               onClick={handleCopyWhatsAppSummary}
-              className="w-full px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center justify-center sm:justify-start gap-2 transition shadow-2xs"
+              className="w-full px-3 py-1.5 bg-[#006a48] hover:bg-[#004f35] text-white rounded-xl text-xs font-bold flex items-center justify-center sm:justify-start gap-2 transition shadow-2xs cursor-pointer"
               title="Salin rekap ke teks WhatsApp"
             >
               {copiedWa ? <Check size={14} className="shrink-0" /> : <Copy size={14} className="shrink-0" />}
@@ -551,7 +551,7 @@ export const DailyMenuSalesReport: React.FC = () => {
         </div>
 
         {/* Period Selector Tabs */}
-        <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+        <div className="pt-3 border-t border-[#c4c5d7]/30 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap gap-1.5">
             {[
               { id: 'TODAY' as MenuReportPeriod, label: 'Hari Ini (Harian)' },
@@ -565,10 +565,10 @@ export const DailyMenuSalesReport: React.FC = () => {
                 key={tab.id}
                 id={`menu-period-${tab.id}`}
                 onClick={() => setPeriod(tab.id)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
                   period === tab.id
-                    ? 'bg-amber-600 text-white shadow-xs'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    ? 'bg-[#1d4ed8] text-white shadow-xs'
+                    : 'bg-[#f2f3ff] text-[#434655] hover:bg-[#e2e7ff] hover:text-[#131b2e]'
                 }`}
               >
                 <Calendar size={13} />
@@ -579,19 +579,19 @@ export const DailyMenuSalesReport: React.FC = () => {
 
           {/* Custom Date Range Picker */}
           {period === 'CUSTOM' && (
-            <div className="flex items-center gap-2 bg-slate-50 p-1.5 rounded-xl border border-slate-200 text-xs">
+            <div className="flex items-center gap-2 bg-[#f2f3ff] p-1.5 rounded-xl border border-[#c4c5d7]/50 text-xs">
               <input
                 type="date"
                 value={customStartDate}
                 onChange={e => setCustomStartDate(e.target.value)}
-                className="px-2 py-1 bg-white border border-slate-300 rounded-lg text-xs font-medium focus:ring-1 focus:ring-amber-500"
+                className="px-2 py-1 bg-white border border-[#c4c5d7] rounded-lg text-xs font-medium text-[#131b2e] tabular-nums focus:outline-hidden focus:ring-2 focus:ring-[#1d4ed8]"
               />
-              <span className="text-slate-400 font-bold">s/d</span>
+              <span className="text-[#434655] font-bold">s/d</span>
               <input
                 type="date"
                 value={customEndDate}
                 onChange={e => setCustomEndDate(e.target.value)}
-                className="px-2 py-1 bg-white border border-slate-300 rounded-lg text-xs font-medium focus:ring-1 focus:ring-amber-500"
+                className="px-2 py-1 bg-white border border-[#c4c5d7] rounded-lg text-xs font-medium text-[#131b2e] tabular-nums focus:outline-hidden focus:ring-2 focus:ring-[#1d4ed8]"
               />
             </div>
           )}
@@ -737,15 +737,15 @@ export const DailyMenuSalesReport: React.FC = () => {
       </div>
 
       {/* 4. Sales Table per Menu & Varian */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+      <div className="bg-white rounded-2xl border border-[#c4c5d7]/30 shadow-sm overflow-hidden">
         {filteredAndSortedMenuStats.length === 0 ? (
           <div className="p-12 text-center space-y-3">
-            <div className="w-14 h-14 bg-amber-50 text-amber-500 rounded-2xl flex items-center justify-center mx-auto">
+            <div className="w-14 h-14 bg-[#ffddb8] text-[#855300] rounded-2xl flex items-center justify-center mx-auto">
               <UtensilsCrossed size={28} />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-slate-800">Tidak Ada Data Penjualan Menu</h3>
-              <p className="text-xs text-slate-500 mt-1 max-w-md mx-auto">
+              <h3 className="font-display text-sm font-bold text-[#131b2e]">Tidak Ada Data Penjualan Menu</h3>
+              <p className="text-xs text-[#434655] mt-1 max-w-md mx-auto">
                 Belum ada transaksi penjualan produk yang tercatat pada periode <span className="font-semibold">{periodLabel}</span>. Silakan lakukan transaksi kasir atau ganti pilihan rentang tanggal.
               </p>
             </div>
@@ -753,10 +753,10 @@ export const DailyMenuSalesReport: React.FC = () => {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-900 text-white font-bold uppercase tracking-wider text-[10px]">
+              <thead className="bg-[#f2f3ff] border-b border-[#c4c5d7]/40 text-[#434655] font-bold uppercase tracking-wider text-[10px]">
                 <tr>
                   <th className="py-3 px-4 w-10 text-center">#</th>
-                  <th className="py-3 px-4">Nama Menu & Rincian Varian</th>
+                  <th className="py-3 px-4">Nama Menu &amp; Rincian Varian</th>
                   <th className="py-3 px-3 text-center">Kategori</th>
                   <th className="py-3 px-3 text-right">Jumlah Terjual</th>
                   <th className="py-3 px-3 text-right">Harga Rata-rata</th>
@@ -767,7 +767,7 @@ export const DailyMenuSalesReport: React.FC = () => {
                   <th className="py-3 px-4 text-center">Kontribusi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[#c4c5d7]/25">
                 {filteredAndSortedMenuStats.map((item, index) => {
                   const isExpanded = expandedProductIds.has(item.productId);
                   const hasVariants = item.variants.length > 0;

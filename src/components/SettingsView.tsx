@@ -59,19 +59,19 @@ export const SettingsView: React.FC = () => {
   };
 
   return (
-    <div className="max-w-4xl mx-auto p-3 sm:p-5 space-y-6">
+    <div className="max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-5 space-y-5">
       
       {/* Header */}
-      <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <span className="w-8 h-8 rounded-lg bg-blue-100 text-blue-800 flex items-center justify-center font-bold">
+      <div className="bg-white p-4 sm:p-5 rounded-2xl border border-[#c4c5d7]/30 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5">
+          <span className="w-9 h-9 rounded-xl bg-[#dce1ff] text-[#0037b0] flex items-center justify-center font-bold">
             ⚙️
           </span>
           <div>
-            <h2 className="text-base sm:text-lg font-bold text-slate-900">
-              Pengaturan Usaha & Keamanan Warung
+            <h2 className="font-display text-base sm:text-lg font-bold text-[#131b2e]">
+              Pengaturan Usaha &amp; Keamanan Warung
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-[#434655]">
               Kelola identitas usaha, format struk, cadangan data (backup), dan sinkronisasi multi-device.
             </p>
           </div>
@@ -81,7 +81,7 @@ export const SettingsView: React.FC = () => {
           id="header-backup-btn"
           type="button"
           onClick={() => triggerManualBackup('FULL')}
-          className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center gap-2 shadow-xs transition shrink-0 active:scale-95"
+          className="px-4 py-2 bg-[#006a48] hover:bg-[#004f35] text-white rounded-xl text-xs font-bold flex items-center gap-2 shadow-xs transition shrink-0 active:scale-95 cursor-pointer"
         >
           <Download size={15} />
           <span>Backup Sekarang</span>
@@ -89,16 +89,16 @@ export const SettingsView: React.FC = () => {
       </div>
 
       {/* Cloud Synchronization Section */}
-      <div className="bg-gradient-to-br from-slate-900 to-slate-800 text-white p-5 rounded-2xl shadow-md border border-slate-700 space-y-4">
+      <div className="bg-[#0037b0] text-white p-5 rounded-2xl shadow-md space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center border border-blue-500/30">
+            <div className="w-10 h-10 rounded-xl bg-white/15 text-[#4edea3] flex items-center justify-center">
               <Cloud size={22} />
             </div>
             <div>
-              <h3 className="font-bold text-sm text-white">Sinkronisasi Cloud & Multi-Perangkat</h3>
-              <p className="text-xs text-slate-300">
-                Akses kasir & laporan secara bersamaan dari HP kasir, tablet, dan laptop pemilik.
+              <h3 className="font-display font-bold text-sm text-white">Sinkronisasi Cloud &amp; Multi-Perangkat</h3>
+              <p className="text-xs text-[#cad3ff]">
+                Akses kasir &amp; laporan secara bersamaan dari HP kasir, tablet, dan laptop pemilik.
               </p>
             </div>
           </div>
@@ -107,24 +107,24 @@ export const SettingsView: React.FC = () => {
             id="manual-sync-settings-btn"
             onClick={() => syncWithCloud()}
             disabled={syncState.isSyncing}
-            className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold flex items-center gap-2 shadow-xs transition disabled:opacity-50"
+            className="px-4 py-2 bg-white text-[#0037b0] hover:bg-[#f2f3ff] rounded-xl text-xs font-bold flex items-center gap-2 shadow-xs transition disabled:opacity-50 cursor-pointer"
           >
             <RefreshCw size={14} className={syncState.isSyncing ? 'animate-spin' : ''} />
             <span>{syncState.isSyncing ? 'Menyinkronkan...' : 'Sinkronkan Sekarang'}</span>
           </button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-xs">
-          <div className="p-3 bg-slate-800/80 rounded-xl border border-slate-700 flex justify-between items-center">
-            <span className="text-slate-400">Status Server Cloud:</span>
-            <span className="font-bold text-emerald-400 flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" /> Terhubung & Aktif
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 text-xs">
+          <div className="p-3 bg-white/10 rounded-xl flex justify-between items-center">
+            <span className="text-[#cad3ff]">Status Server Cloud:</span>
+            <span className="font-bold text-[#4edea3] flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-[#4edea3] animate-pulse" /> Terhubung &amp; Aktif
             </span>
           </div>
 
-          <div className="p-3 bg-slate-800/80 rounded-xl border border-slate-700 flex justify-between items-center">
-            <span className="text-slate-400">Terakhir Disinkron:</span>
-            <span className="font-mono text-slate-200">
+          <div className="p-3 bg-white/10 rounded-xl flex justify-between items-center">
+            <span className="text-[#cad3ff]">Terakhir Disinkron:</span>
+            <span className="font-semibold text-white tabular-nums">
               {syncState.lastSyncedAt ? formatDate(syncState.lastSyncedAt) : 'Baru saja'}
             </span>
           </div>
@@ -138,29 +138,29 @@ export const SettingsView: React.FC = () => {
       <form onSubmit={handleSubmit} className="space-y-5">
         
         {/* 1. Profil Warung */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-            <h3 className="font-bold text-sm text-slate-900 flex items-center gap-2">
-              <Store size={18} className="text-blue-600" />
-              <span>Identitas & Kontak Warung</span>
+        <div className="bg-white p-5 rounded-2xl border border-[#c4c5d7]/30 shadow-sm space-y-4">
+          <div className="flex items-center justify-between border-b border-[#c4c5d7]/30 pb-3">
+            <h3 className="font-display font-bold text-sm text-[#131b2e] flex items-center gap-2">
+              <Store size={18} className="text-[#0037b0]" />
+              <span>Identitas &amp; Kontak Warung</span>
             </h3>
-            <span className="text-[11px] text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full font-bold border border-amber-200">
+            <span className="text-[11px] text-[#2a1700] bg-[#ffddb8] px-2.5 py-0.5 rounded-full font-bold">
               Logo Resmi Aktif
             </span>
           </div>
 
           {/* Logo & Brand Display Preview */}
-          <div className="p-4 bg-slate-950 rounded-2xl border border-slate-800 text-white flex flex-col sm:flex-row items-center gap-4">
+          <div className="p-4 bg-[#f2f3ff] rounded-2xl border border-[#c4c5d7]/40 text-[#131b2e] flex flex-col sm:flex-row items-center gap-4">
             <HannaBeeLogo size="lg" variant="badge" />
             <div className="text-center sm:text-left space-y-1">
               <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-                <span className="font-black text-amber-400 text-base">{formData.storeName || 'HannaBee'}</span>
-                <span className="text-[10px] bg-amber-500/20 text-amber-300 font-bold px-2 py-0.5 rounded-md border border-amber-400/30">
+                <span className="font-display font-bold text-[#0037b0] text-base">{formData.storeName || 'HannaBee'}</span>
+                <span className="text-[10px] bg-[#ffddb8] text-[#2a1700] font-bold px-2 py-0.5 rounded-full">
                   Logo Aplikasi
                 </span>
               </div>
-              <p className="text-xs text-amber-200/90 italic font-medium">{formData.tagline || 'Jajanan Wareg Seger'}</p>
-              <p className="text-[11px] text-slate-400">Logo ini otomatis terpasang pada favicon aplikasi, sidebar navigasi, struk cetak kasir, dan dasbor kasir POS.</p>
+              <p className="text-xs text-[#855300] font-semibold">{formData.tagline || 'Jajanan Wareg Seger'}</p>
+              <p className="text-[11px] text-[#434655]">Logo ini otomatis terpasang pada favicon aplikasi, sidebar navigasi, struk cetak kasir, dan dasbor kasir POS.</p>
             </div>
           </div>
 

@@ -111,48 +111,48 @@ export const ProfitLossReport: React.FC = () => {
   const isNetProfitPositive = summary.netProfit >= 0;
 
   return (
-    <div className="max-w-7xl mx-auto p-3 sm:p-5 space-y-5">
+    <div className="max-w-[1440px] mx-auto px-3 sm:px-6 py-4 sm:py-5 space-y-5">
       
       {/* Header & Export Actions */}
-      <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-white p-4 sm:p-5 rounded-2xl border border-[#c4c5d7]/30 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">
+            <span className="w-8 h-8 rounded-lg bg-[#006a48]/15 text-[#004f35] flex items-center justify-center font-bold">
               📊
             </span>
-            <h2 className="text-base sm:text-lg font-bold text-slate-900">
+            <h2 className="font-display text-base sm:text-lg font-bold text-[#131b2e]">
               Laporan Laba Rugi (Income Statement)
             </h2>
           </div>
-          <p className="text-xs text-slate-500 mt-1">
-            Periode: <span className="font-semibold text-slate-700">{periodLabel}</span>
+          <p className="text-xs text-[#434655] mt-1">
+            Periode: <span className="font-semibold text-[#131b2e]">{periodLabel}</span>
           </p>
         </div>
 
-        {/* Export Buttons - 1 Kolom (Atas dan Bawah) */}
+        {/* Export Buttons */}
         <div className="flex flex-col gap-1.5 w-full sm:w-48 shrink-0">
           <button
             id="export-pl-excel-btn"
             onClick={handleExportExcel}
-            className="w-full px-3 py-1.5 bg-emerald-50 text-emerald-800 border border-emerald-300 hover:bg-emerald-100 rounded-xl text-xs font-semibold flex items-center justify-center sm:justify-start gap-2 shadow-2xs transition"
+            className="w-full px-3 py-1.5 bg-[#f2f3ff] text-[#131b2e] hover:bg-[#e2e7ff] rounded-xl text-xs font-semibold flex items-center justify-center sm:justify-start gap-2 shadow-2xs transition cursor-pointer"
           >
-            <FileSpreadsheet size={14} className="text-emerald-700 shrink-0" />
+            <FileSpreadsheet size={14} className="text-[#004f35] shrink-0" />
             <span>Ekspor Excel (.xlsx)</span>
           </button>
 
           <button
             id="export-pl-pdf-btn"
             onClick={handleExportPDF}
-            className="w-full px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-semibold flex items-center justify-center sm:justify-start gap-2 shadow-2xs transition"
+            className="w-full px-3 py-1.5 bg-[#1d4ed8] hover:bg-[#0037b0] text-white rounded-xl text-xs font-semibold flex items-center justify-center sm:justify-start gap-2 shadow-2xs transition cursor-pointer"
           >
-            <FileText size={14} className="text-slate-300 shrink-0" />
+            <FileText size={14} className="text-white/90 shrink-0" />
             <span>Cetak PDF Laporan</span>
           </button>
 
           <button
             id="export-pl-copy-wa-btn"
             onClick={handleCopyWhatsAppSummary}
-            className="w-full px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold flex items-center justify-center sm:justify-start gap-2 shadow-2xs transition"
+            className="w-full px-3 py-1.5 bg-[#006a48] hover:bg-[#004f35] text-white rounded-xl text-xs font-semibold flex items-center justify-center sm:justify-start gap-2 shadow-2xs transition cursor-pointer"
             title="Salin ringkasan Laba Rugi ke WhatsApp"
           >
             {copiedWa ? <Check size={14} className="shrink-0" /> : <Copy size={14} className="shrink-0" />}
@@ -162,9 +162,9 @@ export const ProfitLossReport: React.FC = () => {
       </div>
 
       {/* Period Filter Selector */}
-      <div className="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs space-y-3">
-        <div className="flex items-center gap-2 text-xs font-semibold text-slate-700">
-          <Calendar size={15} className="text-slate-500" />
+      <div className="bg-white p-3.5 rounded-2xl border border-[#c4c5d7]/30 shadow-sm space-y-3">
+        <div className="flex items-center gap-2 text-xs font-semibold text-[#131b2e]">
+          <Calendar size={15} className="text-[#0037b0]" />
           <span>Pilih Rentang Periode Laporan:</span>
         </div>
 
@@ -181,10 +181,10 @@ export const ProfitLossReport: React.FC = () => {
               key={btn.id}
               id={`filter-period-${btn.id}`}
               onClick={() => setPeriod(btn.id as PeriodFilter)}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition ${
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
                 period === btn.id
-                  ? 'bg-emerald-700 text-white shadow-xs'
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                  ? 'bg-[#1d4ed8] text-white shadow-xs'
+                  : 'bg-[#f2f3ff] text-[#434655] hover:bg-[#e2e7ff] hover:text-[#131b2e]'
               }`}
             >
               {btn.label}
@@ -194,25 +194,25 @@ export const ProfitLossReport: React.FC = () => {
 
         {/* Custom Date Picker */}
         {period === 'custom' && (
-          <div className="pt-2 flex flex-wrap items-center gap-3 border-t border-slate-100 text-xs">
+          <div className="pt-2 flex flex-wrap items-center gap-3 border-t border-[#c4c5d7]/30 text-xs">
             <div className="flex items-center gap-2">
-              <span className="text-slate-500">Dari Tanggal:</span>
+              <span className="text-[#434655] font-semibold">Dari Tanggal:</span>
               <input
                 id="pl-start-date"
                 type="date"
                 value={customStartDate}
                 onChange={e => setCustomStartDate(e.target.value)}
-                className="px-2.5 py-1 bg-white border border-slate-300 rounded-lg text-xs font-mono"
+                className="px-2.5 py-1 bg-white border border-[#c4c5d7] rounded-lg text-xs tabular-nums focus:outline-hidden focus:ring-2 focus:ring-[#1d4ed8]"
               />
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-slate-500">Sampai Tanggal:</span>
+              <span className="text-[#434655] font-semibold">Sampai Tanggal:</span>
               <input
                 id="pl-end-date"
                 type="date"
                 value={customEndDate}
                 onChange={e => setCustomEndDate(e.target.value)}
-                className="px-2.5 py-1 bg-white border border-slate-300 rounded-lg text-xs font-mono"
+                className="px-2.5 py-1 bg-white border border-[#c4c5d7] rounded-lg text-xs tabular-nums focus:outline-hidden focus:ring-2 focus:ring-[#1d4ed8]"
               />
             </div>
           </div>
@@ -223,52 +223,52 @@ export const ProfitLossReport: React.FC = () => {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         
         {/* Total Omzet Penjualan */}
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-          <span className="text-xs text-slate-500 font-medium">1. Total Penjualan (Omzet)</span>
-          <h3 className="text-base sm:text-lg font-bold text-slate-900 mt-1 font-mono">
+        <div className="bg-white p-4 rounded-2xl border border-[#c4c5d7]/30 shadow-sm">
+          <span className="text-xs text-[#434655] font-medium">1. Total Penjualan (Omzet)</span>
+          <h3 className="text-base sm:text-lg font-bold text-[#131b2e] mt-1 tabular-nums">
             {formatRupiah(summary.totalSales)}
           </h3>
-          <p className="text-[11px] text-slate-500 mt-0.5">
+          <p className="text-[11px] text-[#434655] mt-0.5 tabular-nums">
             {summary.transactionCount} Transaksi Selesai
           </p>
         </div>
 
         {/* Total HPP Modal */}
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-          <span className="text-xs text-slate-500 font-medium">2. HPP (Modal Pokok)</span>
-          <h3 className="text-base sm:text-lg font-bold text-slate-700 mt-1 font-mono">
+        <div className="bg-white p-4 rounded-2xl border border-[#c4c5d7]/30 shadow-sm">
+          <span className="text-xs text-[#434655] font-medium">2. HPP (Modal Pokok)</span>
+          <h3 className="text-base sm:text-lg font-bold text-[#131b2e] mt-1 tabular-nums">
             {formatRupiah(summary.totalCostOfGoods)}
           </h3>
-          <p className="text-[11px] text-slate-500 mt-0.5">
+          <p className="text-[11px] text-[#434655] mt-0.5">
             Bahan Baku Produk Terjual
           </p>
         </div>
 
         {/* Laba Kotor */}
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-          <span className="text-xs text-slate-500 font-medium">3. Laba Kotor (Gross)</span>
-          <h3 className="text-base sm:text-lg font-bold text-teal-700 mt-1 font-mono">
+        <div className="bg-white p-4 rounded-2xl border border-[#c4c5d7]/30 shadow-sm">
+          <span className="text-xs text-[#434655] font-medium">3. Laba Kotor (Gross)</span>
+          <h3 className="text-base sm:text-lg font-bold text-[#004f35] mt-1 tabular-nums">
             {formatRupiah(summary.grossProfit)}
           </h3>
-          <p className="text-[11px] text-teal-600 font-semibold mt-0.5">
+          <p className="text-[11px] text-[#006a48] font-semibold mt-0.5 tabular-nums">
             Margin Kotor: {summary.grossMargin.toFixed(1)}%
           </p>
         </div>
 
         {/* LABA BERSIH (NET PROFIT) */}
-        <div className={`p-4 rounded-2xl border shadow-xs ${
+        <div className={`p-4 rounded-2xl border shadow-sm ${
           isNetProfitPositive
-            ? 'bg-emerald-50/70 border-emerald-300'
-            : 'bg-red-50/70 border-red-300'
+            ? 'bg-[#6ffbbe]/25 border-[#4edea3]'
+            : 'bg-[#ffdad6]/60 border-[#ba1a1a]/30'
         }`}>
-          <span className="text-xs font-semibold text-slate-700">4. LABA BERSIH (NET PROFIT)</span>
-          <h3 className={`text-base sm:text-lg font-bold mt-1 font-mono ${
-            isNetProfitPositive ? 'text-emerald-800' : 'text-red-700'
+          <span className="text-xs font-semibold text-[#131b2e]">4. LABA BERSIH (NET PROFIT)</span>
+          <h3 className={`text-base sm:text-lg font-bold mt-1 tabular-nums ${
+            isNetProfitPositive ? 'text-[#004f35]' : 'text-[#ba1a1a]'
           }`}>
             {formatRupiah(summary.netProfit)}
           </h3>
-          <p className={`text-[11px] font-semibold mt-0.5 ${
-            isNetProfitPositive ? 'text-emerald-700' : 'text-red-600'
+          <p className={`text-[11px] font-semibold mt-0.5 tabular-nums ${
+            isNetProfitPositive ? 'text-[#006a48]' : 'text-[#93000a]'
           }`}>
             Margin Bersih: {summary.netMargin.toFixed(1)}%
           </p>
@@ -276,22 +276,22 @@ export const ProfitLossReport: React.FC = () => {
       </div>
 
       {/* Main Income Statement Table */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-        <div className="p-4 bg-slate-900 text-white flex items-center justify-between">
-          <h3 className="font-bold text-sm">Rincian Laporan Laba Rugi Komprehensif</h3>
-          <span className="text-xs text-slate-400 font-mono">Satuan: Rupiah (IDR)</span>
+      <div className="bg-white rounded-2xl border border-[#c4c5d7]/30 shadow-sm overflow-hidden">
+        <div className="p-4 bg-[#f2f3ff] border-b border-[#c4c5d7]/40 text-[#131b2e] flex items-center justify-between">
+          <h3 className="font-display font-bold text-sm">Rincian Laporan Laba Rugi Komprehensif</h3>
+          <span className="text-xs text-[#434655] font-medium tabular-nums">Satuan: Rupiah (IDR)</span>
         </div>
 
         <div className="p-4 sm:p-6 overflow-x-auto">
           <table className="w-full text-xs">
             <thead>
-              <tr className="border-b border-slate-200 text-slate-500 uppercase tracking-wider font-semibold">
+              <tr className="border-b border-[#c4c5d7]/40 text-[#434655] uppercase tracking-wider font-semibold">
                 <th className="text-left pb-3">Pos Keuangan</th>
                 <th className="text-right pb-3">Nominal</th>
                 <th className="text-right pb-3">Rasio / Keterangan</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-[#c4c5d7]/25">
               
               {/* 1. PENDAPATAN */}
               <tr className="bg-slate-50/80 font-bold text-slate-900">
