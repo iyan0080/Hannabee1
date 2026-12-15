@@ -95,11 +95,11 @@ export const ProfitLossReport: React.FC = () => {
     let text = `*LAPORAN LABA RUGI - ${storeSettings.storeName.toUpperCase()}*\n`;
     text += `Periode: ${periodLabel}\n`;
     text += `Dicetak: ${new Date().toLocaleDateString('id-ID')}\n\n`;
-    text += `💰 *Pendapatan Bersih:* ${formatRupiah(summary.totalRevenue)}\n`;
+    text += `💰 *Pendapatan Bersih:* ${formatRupiah(summary.totalSales)}\n`;
     text += `📦 *Beban Pokok (HPP):* -${formatRupiah(summary.totalCostOfGoods)}\n`;
-    text += `📈 *Laba Kotor:* ${formatRupiah(summary.grossProfit)} (${summary.grossProfitMargin.toFixed(1)}%)\n\n`;
+    text += `📈 *Laba Kotor:* ${formatRupiah(summary.grossProfit)} (${summary.grossMargin.toFixed(1)}%)\n\n`;
     text += `📋 *Beban Operasional:* -${formatRupiah(summary.totalExpenses)}\n`;
-    text += `💵 *Laba Bersih:* ${formatRupiah(summary.netProfit)} (${summary.netProfitMargin.toFixed(1)}%)\n\n`;
+    text += `💵 *Laba Bersih:* ${formatRupiah(summary.netProfit)} (${summary.netMargin.toFixed(1)}%)\n\n`;
     text += `_Dihasilkan otomatis oleh POS ${storeSettings.storeName}_`;
 
     navigator.clipboard.writeText(text).then(() => {

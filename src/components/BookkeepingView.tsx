@@ -277,7 +277,9 @@ export const BookkeepingView: React.FC<BookkeepingViewProps> = ({ onNavigateTab 
   // Auto-Jurnal POS Classification Metrics for active period
   const autoJournalMetrics = useMemo(() => {
     const rawPeriodEntries = getAllJournalEntries(startDate, endDate, 'ALL');
-    const posSalesEntries = rawPeriodEntries.filter(e => e.sourceType === 'POS_AUTO_SALE' || e.referenceType === 'TRANSACTION');
+    const posSalesEntries = rawPeriodEntries.filter(
+      e => e.sourceType === 'POS_AUTO_SALE' || (e.referenceType === 'TRANSACTION' && e.type === 'KAS_MASUK')
+    );
     const posRefundEntries = rawPeriodEntries.filter(e => e.sourceType === 'POS_AUTO_REFUND');
 
     const totalPosSales = posSalesEntries.reduce((sum, e) => sum + e.amount, 0);

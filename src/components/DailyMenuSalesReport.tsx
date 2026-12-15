@@ -165,7 +165,49 @@ export const DailyMenuSalesReport: React.FC = () => {
     let totalCst = 0;
 
     activeTransactions.forEach(trx => {
-      trx.items.forEach(item => {
+      const returnedQtyByCartId = new Map<string, number>();
+      (trx.returnRecords || []).forEach(rec => {
+        (rec.items || []).forEach(ri => {
+          returnedQtyByCartId.set(
+            ri.cartItemId,
+            (returnedQtyByCartId.get(ri.cartItemId) || 0) + (ri.returnedQuantity || 0)
+          );
+        });
+      });
+
+      const netTrxSales = Math.max(0, trx.finalAmount - (trx.totalReturnedAmount || 0));
+      const activeGrossSub = trx.items.reduce((sum, item) => {
+        const retQty = returnedQtyByCartId.get(item.id) || 0;
+        const activeQty = Math.max(0, item.quantity - retQty);
+        const unitRev = item.quantity > 0 ? item.subtotal / item.quantity : item.finalPricePerUnit;
+        return sum + activeQty * unitRev;
+      }, 0);
+      const revScale = activeGrossSub > 0 ? netTrxSales / activeGrossSub : 1;
+
+      const activeItems = trx.items
+        .map(item => {
+          const retQty = returnedQtyByCartId.get(item.id) || 0;
+          const activeQty = Math.max(0, item.quantity - retQty);
+          const unitRev = item.quantity > 0 ? item.subtotal / item.quantity : item.finalPricePerUnit;
+          const unitCost = item.quantity > 0 ? item.subtotalCost / item.quantity : item.finalCostPerUnit;
+          return {
+            item,
+            activeQty,
+            rawRev: activeQty * unitRev * revScale,
+            activeCost: Math.round(activeQty * unitCost),
+          };
+        })
+        .filter(entry => entry.activeQty > 0);
+
+      let allocatedNetRev = 0;
+
+      activeItems.forEach(({ item, activeQty, rawRev, activeCost }, idx) => {
+        const activeRev =
+          idx === activeItems.length - 1
+            ? Math.max(0, netTrxSales - allocatedNetRev)
+            : Math.round(rawRev);
+        allocatedNetRev += activeRev;
+
         const prodId = item.productId || 'custom-' + item.productName;
         const meta = prodMetaMap.get(item.productId) || prodMetaMap.get(item.productName.toLowerCase().trim()) || {
           category: 'Makanan',
@@ -186,13 +228,13 @@ export const DailyMenuSalesReport: React.FC = () => {
         }
 
         const pEntry = productMap[prodId];
-        pEntry.totalQuantity += item.quantity;
-        pEntry.totalRevenue += item.subtotal;
-        pEntry.totalCost += item.subtotalCost;
+        pEntry.totalQuantity += activeQty;
+        pEntry.totalRevenue += activeRev;
+        pEntry.totalCost += activeCost;
 
-        totalQty += item.quantity;
-        totalRev += item.subtotal;
-        totalCst += item.subtotalCost;
+        totalQty += activeQty;
+        totalRev += activeRev;
+        totalCst += activeCost;
 
         // Group by selected variants
         const variantName = item.selectedVariants && item.selectedVariants.length > 0
@@ -211,9 +253,9 @@ export const DailyMenuSalesReport: React.FC = () => {
           };
         }
 
-        pEntry.variantsMap[varKey].quantity += item.quantity;
-        pEntry.variantsMap[varKey].revenue += item.subtotal;
-        pEntry.variantsMap[varKey].cost += item.subtotalCost;
+        pEntry.variantsMap[varKey].quantity += activeQty;
+        pEntry.variantsMap[varKey].revenue += activeRev;
+        pEntry.variantsMap[varKey].cost += activeCost;
       });
     });
 

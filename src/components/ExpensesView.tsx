@@ -1,19 +1,18 @@
 import React, { useState, useMemo } from 'react';
 import { useWarung } from '../context/WarungContext';
-import { Expense, ExpenseCategory } from '../types';
+import { ExpenseCategory } from '../types';
 import { formatRupiah, formatDate } from '../utils/format';
 import { exportExpensesToExcel } from '../utils/exportData';
 import {
-  ArrowDownCircle,
   Plus,
   Search,
   FileSpreadsheet,
   Trash2,
-  Tag,
   Calendar,
   X,
-  CreditCard,
-  Building,
+  CheckCircle2,
+  AlertTriangle,
+  ShieldCheck,
 } from 'lucide-react';
 
 const EXPENSE_CATEGORIES: ExpenseCategory[] = [
@@ -27,11 +26,20 @@ const EXPENSE_CATEGORIES: ExpenseCategory[] = [
   'Lain-lain',
 ];
 
+function normalizeExpenseTitle(title: string): string {
+  return String(title || '')
+    .toLowerCase()
+    .replace(/\([^)]*\)/g, '')
+    .replace(/[^a-z0-9]/g, '');
+}
+
 export const ExpensesView: React.FC = () => {
-  const { expenses, addExpense, deleteExpense, storeSettings } = useWarung();
+  const { expenses, addExpense, markExpensesAsNotDuplicate, deleteExpense, storeSettings } = useWarung();
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<'ALL' | ExpenseCategory>('ALL');
+  const [duplicateFilter, setDuplicateFilter] = useState<'ALL' | 'NOT_DUPLICATE' | 'POTENTIAL_DUPLICATE'>('ALL');
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   // Modal form state
   const [showAddModal, setShowAddModal] = useState(false);
@@ -47,6 +55,40 @@ export const ExpensesView: React.FC = () => {
   const [recipient, setRecipient] = useState('');
   const [notes, setNotes] = useState('');
 
+  // Deteksi pasangan pengeluaran mirip di tanggal & nominal yang sama
+  const { potentialDuplicateIds, verifiedNotDuplicateCount } = useMemo(() => {
+    const groups = new Map<string, typeof expenses>();
+    let verifiedCount = 0;
+
+    for (const exp of expenses) {
+      if (exp.isNotDuplicate) verifiedCount++;
+      const day = String(exp.timestamp || '').slice(0, 10);
+      const key = `${day}|${normalizeExpenseTitle(exp.title)}|${Number(exp.amount || 0)}`;
+      const list = groups.get(key) || [];
+      list.push(exp);
+      groups.set(key, list);
+    }
+
+    const potIds = new Set<string>();
+    for (const group of groups.values()) {
+      if (group.length > 1) {
+        const hasUnverified = group.some(item => !item.isNotDuplicate);
+        if (hasUnverified) {
+          for (const item of group) {
+            if (!item.isNotDuplicate) {
+              potIds.add(item.id);
+            }
+          }
+        }
+      }
+    }
+
+    return {
+      potentialDuplicateIds: potIds,
+      verifiedNotDuplicateCount: verifiedCount,
+    };
+  }, [expenses]);
+
   // Filtered expenses
   const filteredExpenses = useMemo(() => {
     return expenses.filter(e => {
@@ -55,9 +97,13 @@ export const ExpensesView: React.FC = () => {
         (e.recipient && e.recipient.toLowerCase().includes(searchQuery.toLowerCase())) ||
         (e.notes && e.notes.toLowerCase().includes(searchQuery.toLowerCase()));
       const matchCat = selectedCategory === 'ALL' || e.category === selectedCategory;
-      return matchSearch && matchCat;
+      const matchDup =
+        duplicateFilter === 'ALL' ||
+        (duplicateFilter === 'NOT_DUPLICATE' && Boolean(e.isNotDuplicate)) ||
+        (duplicateFilter === 'POTENTIAL_DUPLICATE' && potentialDuplicateIds.has(e.id));
+      return matchSearch && matchCat && matchDup;
     });
-  }, [expenses, searchQuery, selectedCategory]);
+  }, [expenses, searchQuery, selectedCategory, duplicateFilter, potentialDuplicateIds]);
 
   const totalExpense = filteredExpenses.reduce((s, e) => s + e.amount, 0);
 
@@ -119,9 +165,17 @@ export const ExpensesView: React.FC = () => {
               Pencatatan Pengeluaran &amp; Beban Warung
             </h2>
           </div>
-          <p className="text-xs text-[#434655] mt-1">
-            Total Pengeluaran: <span className="font-bold text-[#ba1a1a] tabular-nums">{formatRupiah(totalExpense)}</span>
-          </p>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1">
+            <p className="text-xs text-[#434655]">
+              Total Pengeluaran: <span className="font-bold text-[#ba1a1a] tabular-nums">{formatRupiah(totalExpense)}</span>
+            </p>
+            {verifiedNotDuplicateCount > 0 && (
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#004f35] bg-[#6ffbbe]/40 px-2 py-0.5 rounded-md">
+                <CheckCircle2 size={12} />
+                {verifiedNotDuplicateCount} data terverifikasi bukan duplikat
+              </span>
+            )}
+          </div>
         </div>
 
         <div className="flex items-center gap-2">
@@ -162,6 +216,31 @@ export const ExpensesView: React.FC = () => {
         ))}
       </div>
 
+      {/* Banner jika ada catatan mirip baru yang belum ditandai bukan duplikat */}
+      {potentialDuplicateIds.size > 0 && (
+        <div className="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start gap-2.5">
+            <AlertTriangle size={18} className="text-amber-600 shrink-0 mt-0.5" />
+            <div>
+              <p className="text-xs font-bold text-amber-900">
+                Terdeteksi {potentialDuplicateIds.size} catatan dengan tanggal, item, dan nominal mirip
+              </p>
+              <p className="text-[11px] text-amber-800">
+                Jika transaksi tersebut memang sah dan bukan duplikat, tandai agar tetap dihitung sebagai pengeluaran valid.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => markExpensesAsNotDuplicate(Array.from(potentialDuplicateIds), true)}
+            className="px-3.5 py-2 bg-[#004f35] hover:bg-[#003b27] text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shrink-0 cursor-pointer transition"
+          >
+            <ShieldCheck size={14} />
+            <span>Tandai Semua Bukan Duplikat</span>
+          </button>
+        </div>
+      )}
+
       {/* Filter & Search Bar */}
       <div className="bg-white p-3.5 rounded-2xl border border-[#c4c5d7]/30 shadow-sm flex flex-col sm:flex-row items-center gap-3">
         <div className="relative flex-1 w-full">
@@ -179,8 +258,8 @@ export const ExpensesView: React.FC = () => {
         <select
           id="expense-category-filter"
           value={selectedCategory}
-          onChange={e => setSelectedCategory(e.target.value as any)}
-          className="w-full sm:w-64 px-3 py-2 bg-[#f2f3ff] border border-[#c4c5d7]/50 rounded-xl text-xs text-[#131b2e] font-medium focus:outline-hidden focus:ring-2 focus:ring-[#1d4ed8]"
+          onChange={e => setSelectedCategory(e.target.value as 'ALL' | ExpenseCategory)}
+          className="w-full sm:w-56 px-3 py-2 bg-[#f2f3ff] border border-[#c4c5d7]/50 rounded-xl text-xs text-[#131b2e] font-medium focus:outline-hidden focus:ring-2 focus:ring-[#1d4ed8]"
         >
           <option value="ALL">Semua Kategori Pengeluaran</option>
           {EXPENSE_CATEGORIES.map(cat => (
@@ -188,6 +267,17 @@ export const ExpensesView: React.FC = () => {
               {cat}
             </option>
           ))}
+        </select>
+
+        <select
+          id="expense-duplicate-filter"
+          value={duplicateFilter}
+          onChange={e => setDuplicateFilter(e.target.value as 'ALL' | 'NOT_DUPLICATE' | 'POTENTIAL_DUPLICATE')}
+          className="w-full sm:w-56 px-3 py-2 bg-[#f2f3ff] border border-[#c4c5d7]/50 rounded-xl text-xs text-[#131b2e] font-medium focus:outline-hidden focus:ring-2 focus:ring-[#1d4ed8]"
+        >
+          <option value="ALL">Semua Status Verifikasi</option>
+          <option value="NOT_DUPLICATE">Bukan Duplikat ({verifiedNotDuplicateCount})</option>
+          <option value="POTENTIAL_DUPLICATE">Perlu Cek Duplikat ({potentialDuplicateIds.size})</option>
         </select>
       </div>
 
@@ -207,45 +297,110 @@ export const ExpensesView: React.FC = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#c4c5d7]/25">
-              {filteredExpenses.map(exp => (
-                <tr key={exp.id} className="hover:bg-[#f2f3ff]/60 transition">
-                  <td className="px-4 py-3 whitespace-nowrap text-slate-500 font-mono">
-                    {formatDate(exp.timestamp)}
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="font-semibold text-slate-900">{exp.title}</div>
-                    {exp.notes && <div className="text-[11px] text-slate-400 italic">{exp.notes}</div>}
-                  </td>
-                  <td className="px-4 py-3 whitespace-nowrap">
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-red-50 text-red-700 border border-red-200">
-                      {exp.category}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 whitespace-nowrap text-slate-700">
-                    {exp.recipient || '-'}
-                  </td>
-                  <td className="px-4 py-3 text-right font-bold text-red-700 font-mono whitespace-nowrap">
-                    {formatRupiah(exp.amount)}
-                  </td>
-                  <td className="px-4 py-3 text-center whitespace-nowrap text-slate-600 font-medium">
-                    {exp.paymentMethod}
-                  </td>
-                  <td className="px-4 py-3 text-center whitespace-nowrap">
-                    <button
-                      id={`delete-expense-${exp.id}`}
-                      onClick={() => {
-                        if (confirm(`Hapus catatan pengeluaran "${exp.title}"?`)) {
-                          deleteExpense(exp.id);
-                        }
-                      }}
-                      className="p-1.5 text-slate-400 hover:text-red-600 rounded-lg hover:bg-red-50 transition"
-                      title="Hapus Pengeluaran"
-                    >
-                      <Trash2 size={15} />
-                    </button>
-                  </td>
-                </tr>
-              ))}
+              {filteredExpenses.map(exp => {
+                const isPotDup = !exp.isNotDuplicate && potentialDuplicateIds.has(exp.id);
+                return (
+                  <tr key={exp.id} className="hover:bg-[#f2f3ff]/60 transition">
+                    <td className="px-4 py-3 whitespace-nowrap text-slate-500 font-mono">
+                      {formatDate(exp.timestamp)}
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="font-semibold text-slate-900">{exp.title}</span>
+                        {exp.isNotDuplicate && (
+                          <span
+                            title={
+                              exp.verifiedNotDuplicateAt
+                                ? `Terverifikasi bukan duplikat pada ${formatDate(exp.verifiedNotDuplicateAt)}`
+                                : 'Terverifikasi bukan duplikat'
+                            }
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[#6ffbbe]/40 text-[#004f35] border border-[#4edea3]/60"
+                          >
+                            <CheckCircle2 size={11} />
+                            Bukan Duplikat
+                          </span>
+                        )}
+                        {isPotDup && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+                            <AlertTriangle size={11} />
+                            Potensi Duplikat?
+                          </span>
+                        )}
+                      </div>
+                      {exp.notes && <div className="text-[11px] text-slate-400 italic mt-0.5">{exp.notes}</div>}
+                    </td>
+                    <td className="px-4 py-3 whitespace-nowrap">
+                      <span className="px-2.5 py-0.5 rounded-md text-[10px] font-semibold bg-red-50 text-red-700 border border-red-200">
+                        {exp.category}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 whitespace-nowrap text-slate-700">
+                      {exp.recipient || '-'}
+                    </td>
+                    <td className="px-4 py-3 text-right font-bold text-red-700 font-mono whitespace-nowrap">
+                      {formatRupiah(exp.amount)}
+                    </td>
+                    <td className="px-4 py-3 text-center whitespace-nowrap text-slate-600 font-medium">
+                      {exp.paymentMethod}
+                    </td>
+                    <td className="px-4 py-3 text-center whitespace-nowrap">
+                      <div className="inline-flex items-center justify-center gap-1">
+                        <button
+                          type="button"
+                          id={`toggle-not-dup-${exp.id}`}
+                          onClick={() => markExpensesAsNotDuplicate([exp.id], !exp.isNotDuplicate)}
+                          title={
+                            exp.isNotDuplicate
+                              ? 'Batalkan tanda Bukan Duplikat'
+                              : 'Tandai sebagai Bukan Duplikat'
+                          }
+                          className={`p-1.5 rounded-lg transition cursor-pointer ${
+                            exp.isNotDuplicate
+                              ? 'text-[#004f35] bg-[#6ffbbe]/35 hover:bg-[#6ffbbe]/60'
+                              : isPotDup
+                              ? 'text-amber-700 bg-amber-50 hover:bg-amber-100'
+                              : 'text-slate-400 hover:text-[#004f35] hover:bg-[#6ffbbe]/25'
+                          }`}
+                        >
+                          <ShieldCheck size={15} />
+                        </button>
+
+                        {confirmDeleteId === exp.id ? (
+                          <div className="inline-flex items-center gap-1 ml-1">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                deleteExpense(exp.id);
+                                setConfirmDeleteId(null);
+                              }}
+                              className="px-2 py-1 bg-red-600 text-white rounded-md text-[10px] font-semibold hover:bg-red-700 cursor-pointer"
+                            >
+                              Hapus
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteId(null)}
+                              className="px-2 py-1 bg-slate-100 text-slate-600 rounded-md text-[10px] font-medium hover:bg-slate-200 cursor-pointer"
+                            >
+                              Batal
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            id={`delete-expense-${exp.id}`}
+                            onClick={() => setConfirmDeleteId(exp.id)}
+                            className="p-1.5 text-slate-400 hover:text-red-600 rounded-lg hover:bg-red-50 transition cursor-pointer"
+                            title="Hapus Pengeluaran"
+                          >
+                            <Trash2 size={15} />
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
 
               {filteredExpenses.length === 0 && (
                 <tr>

@@ -183,6 +183,8 @@ export interface Expense {
   recipient?: string; // Penerima / Toko tujuan
   notes?: string;
   cashierName?: string;
+  isNotDuplicate?: boolean; // Ditandai terverifikasi bukan duplikat
+  verifiedNotDuplicateAt?: string; // ISO string waktu verifikasi bukan duplikat
 }
 
 export interface Customer {

@@ -80,6 +80,7 @@ export const POSView: React.FC = () => {
   // Search & Filter
   const [selectedCategory, setSelectedCategory] = useState<string>('Semua');
   const [searchQuery, setSearchQuery] = useState('');
+  const [checkoutError, setCheckoutError] = useState<string | null>(null);
 
   // Today active transactions count for dashboard badge
   const todayTransactionsCount = useMemo(() => {
@@ -199,35 +200,42 @@ export const POSView: React.FC = () => {
   const handleCheckout = (customCashAmount?: number) => {
     if (cart.length === 0) return;
 
-    const finalCash = customCashAmount !== undefined ? customCashAmount : cashGiven;
+    const showErr = (msg: string) => {
+      setCheckoutError(msg);
+      setTimeout(() => setCheckoutError(null), 5000);
+    };
+
+    const hasCustomCash = typeof customCashAmount === 'number' && !isNaN(customCashAmount);
+    const finalCash = hasCustomCash ? customCashAmount : cashGiven;
 
     if (paymentMethod === 'KASBON' && !selectedCustomer) {
-      alert('Untuk metode KASBON (Hutang), silakan pilih data Pelanggan terlebih dahulu agar tercatat rapi.');
+      showErr('Untuk metode KASBON (Hutang), silakan pilih data Pelanggan terlebih dahulu agar tercatat rapi.');
       return;
     }
 
     if (paymentMethod === 'SALDO_DEPOSIT') {
       if (!selectedCustomer) {
-        alert('Untuk metode Saldo Deposit, silakan pilih data Pelanggan terlebih dahulu.');
+        showErr('Untuk metode Saldo Deposit, silakan pilih data Pelanggan terlebih dahulu.');
         return;
       }
       if (selectedCustomer.customerType === 'RESELLER') {
-        alert('Fitur Saldo Deposit hanya berlaku untuk Pelanggan Umum. Pelanggan Reseller tidak menggunakan fitur deposit.');
+        showErr('Fitur Saldo Deposit hanya berlaku untuk Pelanggan Umum. Pelanggan Reseller tidak menggunakan fitur deposit.');
         return;
       }
       const custBalance = selectedCustomer.depositBalance || 0;
       if (custBalance < cartFinalTotal) {
-        alert(`Saldo deposit ${selectedCustomer.name} (${formatRupiah(custBalance)}) tidak mencukupi untuk total bayar ${formatRupiah(cartFinalTotal)}. Silakan lakukan Top-Up saldo terlebih dahulu di menu Pelanggan.`);
+        showErr(`Saldo deposit ${selectedCustomer.name} (${formatRupiah(custBalance)}) tidak mencukupi untuk total bayar ${formatRupiah(cartFinalTotal)}. Silakan Top-Up saldo terlebih dahulu.`);
         return;
       }
     }
 
     if (paymentMethod === 'TUNAI' && finalCash < cartFinalTotal) {
-      alert(`Uang tunai yang diterima (${formatRupiah(finalCash)}) kurang dari total belanja (${formatRupiah(cartFinalTotal)}).`);
+      showErr(`Uang tunai yang diterima (${formatRupiah(finalCash)}) kurang dari total belanja (${formatRupiah(cartFinalTotal)}).`);
       return;
     }
 
-    if (customCashAmount !== undefined) {
+    setCheckoutError(null);
+    if (hasCustomCash) {
       setCashGiven(customCashAmount);
     }
 
@@ -1165,10 +1173,28 @@ export const POSView: React.FC = () => {
                   className="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-blue-500"
                 />
 
+                {/* Inline Checkout Error Banner */}
+                {checkoutError && (
+                  <div className="p-2.5 rounded-xl bg-[#ffdad6] border border-[#ba1a1a]/30 text-[#93000a] text-xs font-semibold flex items-start justify-between gap-2">
+                    <div className="flex items-start gap-1.5">
+                      <AlertCircle size={15} className="shrink-0 mt-0.5" />
+                      <span>{checkoutError}</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setCheckoutError(null)}
+                      className="text-[#93000a] hover:opacity-75 shrink-0 cursor-pointer"
+                    >
+                      <X size={14} />
+                    </button>
+                  </div>
+                )}
+
                 {/* Checkout Submit Button */}
                 <button
                   id="submit-checkout-btn"
-                  onClick={handleCheckout}
+                  type="button"
+                  onClick={() => handleCheckout()}
                   disabled={
                     paymentMethod === 'SALDO_DEPOSIT' &&
                     (!selectedCustomer || (selectedCustomer.depositBalance || 0) < cartFinalTotal)

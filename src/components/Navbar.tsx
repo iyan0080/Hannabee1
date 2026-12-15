@@ -63,6 +63,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   const pendingShoppingCount = shoppingItems.filter(s => s.status !== 'PURCHASED').length;
   const lowStockCount = products.filter(p => !p.isArchived && p.stock <= 5).length;
 
+  const activeMenuCount = products.filter(p => !p.isArchived).length;
+
   const navSections: {
     sectionTitle: string;
     items: {
@@ -70,12 +72,12 @@ export const Navbar: React.FC<NavbarProps> = ({
       label: string;
       icon: React.ReactNode;
       badge?: string;
-      badgeTone?: 'amber' | 'error' | 'default';
+      badgeTone?: 'amber' | 'error' | 'default' | 'neutral';
       liveDot?: boolean;
     }[];
   }[] = [
     {
-      sectionTitle: 'OPERASIONAL',
+      sectionTitle: 'Operasional',
       items: [
         {
           id: 'pos',
@@ -88,7 +90,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           id: 'bookkeeping',
           label: 'Buku Kas & Laci',
           icon: <BookOpen size={19} />,
-          liveDot: activeTab === 'bookkeeping',
+          liveDot: true,
         },
         {
           id: 'reports',
@@ -112,12 +114,14 @@ export const Navbar: React.FC<NavbarProps> = ({
       ],
     },
     {
-      sectionTitle: 'KATALOG & MITRA',
+      sectionTitle: 'Pengelolaan',
       items: [
         {
           id: 'menu',
           label: 'Menu & Kategori',
           icon: <UtensilsCrossed size={19} />,
+          badge: `${activeMenuCount} Menu`,
+          badgeTone: 'neutral',
         },
         {
           id: 'customers',
@@ -126,21 +130,16 @@ export const Navbar: React.FC<NavbarProps> = ({
           badge: totalDepositAll > 0 ? 'Deposit' : undefined,
           badgeTone: 'default',
         },
-      ],
-    },
-    {
-      sectionTitle: 'SISTEM',
-      items: [
         {
           id: 'users',
           label: 'Manajemen Staf',
           icon: <UserCheck size={19} />,
           badge: users.length > 0 ? `${users.length}` : undefined,
-          badgeTone: 'default',
+          badgeTone: 'amber',
         },
         {
           id: 'settings',
-          label: 'Pengaturan Kasir',
+          label: 'Pengaturan Aplikasi',
           icon: <Settings size={19} />,
         },
       ],
@@ -211,58 +210,57 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           {/* Navigation List */}
           <nav className="flex-1 overflow-y-auto space-y-1 pr-0.5">
-            {navSections.flatMap((sec, secIdx) => [
-              ...(secIdx > 0
-                ? [
-                    <div
-                      key={`div-${secIdx}`}
-                      className="my-2 border-t border-[#c4c5d7]/35 mx-2"
-                    />,
-                  ]
-                : []),
-              ...sec.items.map(item => {
-                const isActive = activeTab === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    id={`sidebar-nav-${item.id}`}
-                    type="button"
-                    aria-current={isActive ? 'page' : undefined}
-                    onClick={() => handleNavClick(item.id)}
-                    className={`w-full flex items-center justify-between px-3 py-2 rounded-xl transition-all min-h-[44px] text-left cursor-pointer ${
-                      isActive
-                        ? 'bg-[#1d4ed8] text-white font-semibold shadow-sm'
-                        : 'text-[#434655] hover:bg-[#e2e7ff] hover:text-[#131b2e] font-medium'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <span className={`shrink-0 ${isActive ? 'text-white' : 'text-[#434655]'}`}>
-                        {item.icon}
-                      </span>
-                      <span className="text-sm truncate whitespace-nowrap">{item.label}</span>
-                    </div>
+            {navSections.map((sec, secIdx) => (
+              <div key={sec.sectionTitle} className={secIdx > 0 ? 'pt-3 mt-2 border-t border-[#c4c5d7]/35 space-y-1' : 'space-y-1'}>
+                <div className="px-3 pb-1 text-[11px] uppercase tracking-wider text-[#434655] font-semibold">
+                  {sec.sectionTitle}
+                </div>
+                {sec.items.map(item => {
+                  const isActive = activeTab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      id={`sidebar-nav-${item.id}`}
+                      type="button"
+                      aria-current={isActive ? 'page' : undefined}
+                      onClick={() => handleNavClick(item.id)}
+                      className={`w-full flex items-center justify-between px-3 py-2 rounded-xl transition-all min-h-[44px] text-left cursor-pointer ${
+                        isActive
+                          ? 'bg-[#1d4ed8] text-white font-semibold shadow-sm'
+                          : 'text-[#434655] hover:bg-[#e2e7ff] hover:text-[#131b2e] font-medium'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span className={`shrink-0 ${isActive ? 'text-white' : 'text-[#434655]'}`}>
+                          {item.icon}
+                        </span>
+                        <span className="text-sm truncate whitespace-nowrap">{item.label}</span>
+                      </div>
 
-                    {item.badge ? (
-                      <span
-                        className={`px-2 py-0.5 rounded-full text-[11px] font-semibold tabular-nums shrink-0 ${
-                          isActive
-                            ? 'bg-white/20 text-white'
-                            : item.badgeTone === 'amber'
-                            ? 'bg-[#fea619] text-[#684000] font-bold'
-                            : item.badgeTone === 'error'
-                            ? 'bg-[#ffdad6] text-[#93000a] font-bold'
-                            : 'bg-[#eaedff] text-[#434655]'
-                        }`}
-                      >
-                        {item.badge}
-                      </span>
-                    ) : item.liveDot ? (
-                      <span className="w-2 h-2 rounded-full bg-[#4edea3] shrink-0" />
-                    ) : null}
-                  </button>
-                );
-              }),
-            ])}
+                      {item.badge ? (
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[11px] font-semibold tabular-nums shrink-0 ${
+                            isActive
+                              ? 'bg-white/20 text-white'
+                              : item.badgeTone === 'amber'
+                              ? 'bg-[#ffddb8] text-[#2a1700] font-bold'
+                              : item.badgeTone === 'error'
+                              ? 'bg-[#ffdad6] text-[#93000a] font-bold'
+                              : item.badgeTone === 'neutral'
+                              ? 'bg-[#eaedff] text-[#131b2e]'
+                              : 'bg-[#eaedff] text-[#434655]'
+                          }`}
+                        >
+                          {item.badge}
+                        </span>
+                      ) : item.liveDot ? (
+                        <span className="w-2 h-2 rounded-full bg-[#4edea3] shrink-0" />
+                      ) : null}
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
           </nav>
         </div>
 

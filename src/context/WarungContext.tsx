@@ -74,6 +74,7 @@ import {
   deleteTransactionFromFirestore,
   saveExpenseToFirestore,
   deleteExpenseFromFirestore,
+  markExpensesNotDuplicateInFirestore,
   saveCustomerToFirestore,
   deleteCustomerFromFirestore,
   saveManualJournalToFirestore,
@@ -246,6 +247,7 @@ interface WarungContextType {
   // Expense CRUD
   addExpense: (expense: Omit<Expense, 'id'>) => void;
   updateExpense: (id: string, expense: Partial<Expense>) => void;
+  markExpensesAsNotDuplicate: (ids: string[], isNotDuplicate?: boolean) => void;
   deleteExpense: (id: string) => void;
 
   // Customer CRUD
@@ -2252,6 +2254,20 @@ export const WarungProvider: React.FC<{ children: ReactNode }> = ({ children }) 
     );
   }, []);
 
+  const markExpensesAsNotDuplicate = useCallback((ids: string[], isNotDuplicate: boolean = true) => {
+    if (ids.length === 0) return;
+    const idSet = new Set(ids);
+    const verifiedAt = isNotDuplicate ? new Date().toISOString() : undefined;
+    setExpenses(prev =>
+      prev.map(e =>
+        idSet.has(e.id)
+          ? { ...e, isNotDuplicate, verifiedNotDuplicateAt: verifiedAt }
+          : e
+      )
+    );
+    markExpensesNotDuplicateInFirestore(ids, isNotDuplicate, verifiedAt);
+  }, []);
+
   const deleteExpense = useCallback((id: string) => {
     setExpenses(prev => prev.filter(e => e.id !== id));
     deleteExpenseFromFirestore(id);
@@ -3361,98 +3377,99 @@ export const WarungProvider: React.FC<{ children: ReactNode }> = ({ children }) 
           rawAmount = upfrontPayment;
         }
 
-        const netTotalInvoice = t.status === 'DIRETUR_SEBAGIAN' 
-          ? Math.max(0, rawAmount - (t.totalReturnedAmount || 0)) 
-          : rawAmount;
+        // Record initial cash inflow on non-kasbon (or upfront DP on kasbon), and emit POS_AUTO_REFUND
+        // separately on return timestamp for non-POTONG_KASBON refunds so cash balances are never double-subtracted.
+        const netTotalInvoice = rawAmount;
 
-        if (netTotalInvoice <= 0) return;
+        if (netTotalInvoice > 0) {
+          // Mode A: Detailed Per Category Classification
+          if (autoMode === 'DETAILED_PER_CATEGORY' && t.items.length > 0) {
+            // Group items by category
+            const categoryGroups: { [cat: string]: { items: typeof t.items; subtotal: number } } = {};
+            let grossCartSubtotal = 0;
 
-        // Mode A: Detailed Per Category Classification
-        if (autoMode === 'DETAILED_PER_CATEGORY' && t.items.length > 0) {
-          // Group items by category
-          const categoryGroups: { [cat: string]: { items: typeof t.items; subtotal: number } } = {};
-          let grossCartSubtotal = 0;
-
-          t.items.forEach(item => {
-            const product = products.find(p => p.id === item.productId);
-            const category = product?.category || 'Lainnya';
-            if (!categoryGroups[category]) {
-              categoryGroups[category] = { items: [], subtotal: 0 };
-            }
-            categoryGroups[category].items.push(item);
-            categoryGroups[category].subtotal += item.subtotal;
-            grossCartSubtotal += item.subtotal;
-          });
-
-          // Proportional allocation of net amount to categories
-          const categories = Object.keys(categoryGroups);
-          let allocatedSoFar = 0;
-
-          categories.forEach((cat, idx) => {
-            const group = categoryGroups[cat];
-            let allocatedAmount = 0;
-            if (grossCartSubtotal > 0) {
-              if (idx === categories.length - 1) {
-                // Last item takes remaining to prevent rounding drift
-                allocatedAmount = Math.max(0, netTotalInvoice - allocatedSoFar);
-              } else {
-                allocatedAmount = Math.round((group.subtotal / grossCartSubtotal) * netTotalInvoice);
-                allocatedSoFar += allocatedAmount;
+            t.items.forEach(item => {
+              const product = products.find(p => p.id === item.productId);
+              const category = product?.category || 'Lainnya';
+              if (!categoryGroups[category]) {
+                categoryGroups[category] = { items: [], subtotal: 0 };
               }
-            } else {
-              allocatedAmount = netTotalInvoice;
-            }
+              categoryGroups[category].items.push(item);
+              categoryGroups[category].subtotal += item.subtotal;
+              grossCartSubtotal += item.subtotal;
+            });
 
-            if (allocatedAmount > 0) {
-              const categoryJournalName = `Penjualan ${cat}`;
-              rawItems.push({
-                id: `trx-${t.id}-${cat.replace(/\s+/g, '_')}`,
-                timestamp: t.timestamp,
-                dateStr: t.timestamp.slice(0, 10),
-                type: 'KAS_MASUK',
-                category: categoryJournalName,
-                title: `Auto-Jurnal: Penjualan ${cat} (Nota ${t.invoiceNumber} - ${t.customerName || 'Pelanggan'})`,
-                amount: allocatedAmount,
-                account,
-                accountLabel,
-                referenceType: 'TRANSACTION',
-                referenceId: t.id,
-                sourceType: 'POS_AUTO_SALE',
-                isAutoJournal: true,
-                invoiceNumber: t.invoiceNumber,
-                productCategory: cat,
-                customerName: t.customerName,
-                notes: group.items.map(i => `${i.productName} (${i.quantity}x)`).join(', '),
-                actorName: t.cashierName || 'Kasir',
-              });
-            }
-          });
-        } else {
-          // Mode B: Simple Per Invoice Classification
-          rawItems.push({
-            id: `trx-${t.id}`,
-            timestamp: t.timestamp,
-            dateStr: t.timestamp.slice(0, 10),
-            type: 'KAS_MASUK',
-            category: 'Penjualan Kasir',
-            title: `Auto-Jurnal: Penjualan Nota ${t.invoiceNumber} (${t.customerName || 'Pelanggan Umum'})${t.status === 'DIRETUR_SEBAGIAN' ? ' [Retur Sebagian]' : ''}`,
-            amount: netTotalInvoice,
-            account,
-            accountLabel,
-            referenceType: 'TRANSACTION',
-            referenceId: t.id,
-            sourceType: 'POS_AUTO_SALE',
-            isAutoJournal: true,
-            invoiceNumber: t.invoiceNumber,
-            customerName: t.customerName,
-            notes: t.items.map(i => `${i.productName} (${i.quantity}x)`).join(', '),
-            actorName: t.cashierName || 'Kasir',
-          });
+            // Proportional allocation of net amount to categories
+            const categories = Object.keys(categoryGroups);
+            let allocatedSoFar = 0;
+
+            categories.forEach((cat, idx) => {
+              const group = categoryGroups[cat];
+              let allocatedAmount = 0;
+              if (grossCartSubtotal > 0) {
+                if (idx === categories.length - 1) {
+                  // Last item takes remaining to prevent rounding drift
+                  allocatedAmount = Math.max(0, netTotalInvoice - allocatedSoFar);
+                } else {
+                  allocatedAmount = Math.round((group.subtotal / grossCartSubtotal) * netTotalInvoice);
+                  allocatedSoFar += allocatedAmount;
+                }
+              } else {
+                allocatedAmount = netTotalInvoice;
+              }
+
+              if (allocatedAmount > 0) {
+                const categoryJournalName = `Penjualan ${cat}`;
+                rawItems.push({
+                  id: `trx-${t.id}-${cat.replace(/\s+/g, '_')}`,
+                  timestamp: t.timestamp,
+                  dateStr: t.timestamp.slice(0, 10),
+                  type: 'KAS_MASUK',
+                  category: categoryJournalName,
+                  title: `Auto-Jurnal: Penjualan ${cat} (Nota ${t.invoiceNumber} - ${t.customerName || 'Pelanggan'})`,
+                  amount: allocatedAmount,
+                  account,
+                  accountLabel,
+                  referenceType: 'TRANSACTION',
+                  referenceId: t.id,
+                  sourceType: 'POS_AUTO_SALE',
+                  isAutoJournal: true,
+                  invoiceNumber: t.invoiceNumber,
+                  productCategory: cat,
+                  customerName: t.customerName,
+                  notes: group.items.map(i => `${i.productName} (${i.quantity}x)`).join(', '),
+                  actorName: t.cashierName || 'Kasir',
+                });
+              }
+            });
+          } else {
+            // Mode B: Simple Per Invoice Classification
+            rawItems.push({
+              id: `trx-${t.id}`,
+              timestamp: t.timestamp,
+              dateStr: t.timestamp.slice(0, 10),
+              type: 'KAS_MASUK',
+              category: 'Penjualan Kasir',
+              title: `Auto-Jurnal: Penjualan Nota ${t.invoiceNumber} (${t.customerName || 'Pelanggan Umum'})${(t.totalReturnedAmount || 0) > 0 ? ' [Ada Retur]' : ''}`,
+              amount: netTotalInvoice,
+              account,
+              accountLabel,
+              referenceType: 'TRANSACTION',
+              referenceId: t.id,
+              sourceType: 'POS_AUTO_SALE',
+              isAutoJournal: true,
+              invoiceNumber: t.invoiceNumber,
+              customerName: t.customerName,
+              notes: t.items.map(i => `${i.productName} (${i.quantity}x)`).join(', '),
+              actorName: t.cashierName || 'Kasir',
+            });
+          }
         }
 
-        // Auto-Jurnal: Retur Sebagian (Refund Outflow)
-        if (t.status === 'DIRETUR_SEBAGIAN' && t.returnRecords && t.returnRecords.length > 0) {
+        // Auto-Jurnal: Retur Sebagian (Cash/Transfer/Deposit Refund Outflow only, exclude POTONG_KASBON)
+        if (t.returnRecords && t.returnRecords.length > 0) {
           t.returnRecords.forEach(ret => {
+            if (ret.refundMethod === 'POTONG_KASBON' || ret.totalRefundAmount <= 0) return;
             let retAccount: CashAccountType = 'KAS_TUNAI';
             let retAccountLabel = 'Kas Tunai (Laci)';
             if (ret.refundMethod === 'TRANSFER') {
@@ -3972,15 +3989,11 @@ export const WarungProvider: React.FC<{ children: ReactNode }> = ({ children }) 
       });
 
       const totalSales = periodTransactions.reduce((sum, t) => {
-        const netAmt = t.status === 'DIRETUR_SEBAGIAN' 
-          ? Math.max(0, t.finalAmount - (t.totalReturnedAmount || 0)) 
-          : t.finalAmount;
+        const netAmt = Math.max(0, t.finalAmount - (t.totalReturnedAmount || 0));
         return sum + netAmt;
       }, 0);
       const totalCostOfGoods = periodTransactions.reduce((sum, t) => {
-        const netCost = t.status === 'DIRETUR_SEBAGIAN' 
-          ? Math.max(0, t.totalCost - (t.totalReturnedCost || 0)) 
-          : t.totalCost;
+        const netCost = Math.max(0, t.totalCost - (t.totalReturnedCost || 0));
         return sum + netCost;
       }, 0);
       const grossProfit = totalSales - totalCostOfGoods;
@@ -3994,13 +4007,7 @@ export const WarungProvider: React.FC<{ children: ReactNode }> = ({ children }) 
       const averageTransactionValue = transactionCount > 0 ? totalSales / transactionCount : 0;
 
       const unpaidDebtTotal = periodTransactions
-        .filter(t => t.status === 'BELUM_LUNAS')
-        .reduce((sum, t) => {
-          const netAmt = t.status === 'DIRETUR_SEBAGIAN' 
-            ? Math.max(0, t.finalAmount - (t.totalReturnedAmount || 0)) 
-            : t.finalAmount;
-          return sum + netAmt;
-        }, 0);
+        .reduce((sum, t) => sum + getTransactionRemainingDebt(t), 0);
 
       const expenseBreakdown: { [key in ExpenseCategory]?: number } = {};
       periodExpenses.forEach(e => {
@@ -4341,6 +4348,7 @@ export const WarungProvider: React.FC<{ children: ReactNode }> = ({ children }) 
         toggleArchiveProduct,
         addExpense,
         updateExpense,
+        markExpensesAsNotDuplicate,
         deleteExpense,
         addCustomer,
         updateCustomer,

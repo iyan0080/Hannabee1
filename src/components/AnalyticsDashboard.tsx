@@ -33,7 +33,7 @@ import {
 
 const COLORS = ['#10b981', '#3b82f6', '#8b5cf6', '#f59e0b', '#ef4444', '#06b6d4'];
 
-export type AnalyticsPeriodType = 'TODAY' | '7_DAYS' | '30_DAYS' | 'THIS_MONTH' | 'LAST_MONTH' | 'CUSTOM';
+export type AnalyticsPeriodType = 'TODAY' | '7_DAYS' | '30_DAYS' | 'THIS_MONTH' | 'LAST_MONTH' | 'ALL' | 'CUSTOM';
 
 export const AnalyticsDashboard: React.FC = () => {
   const { transactions, expenses, customers, storeSettings } = useWarung();
@@ -84,6 +84,10 @@ export const AnalyticsDashboard: React.FC = () => {
       start = new Date(now.getFullYear(), now.getMonth() - 1, 1, 0, 0, 0, 0);
       end = new Date(now.getFullYear(), now.getMonth(), 0, 23, 59, 59, 999);
       label = `Bulan Lalu (${start.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })})`;
+    } else if (periodType === 'ALL') {
+      start = new Date(2020, 0, 1, 0, 0, 0, 0);
+      end = new Date(2035, 11, 31, 23, 59, 59, 999);
+      label = 'Semua Periode (Seluruh Transaksi)';
     } else {
       // CUSTOM
       const s = customStartDate ? new Date(customStartDate + 'T00:00:00') : new Date(now.getFullYear(), now.getMonth(), 1);
@@ -118,9 +122,23 @@ export const AnalyticsDashboard: React.FC = () => {
     });
   }, [expenses, startDate, endDate]);
 
-  // 3. Computed Financial Metrics for the Period
-  const periodSales = useMemo(() => periodTransactions.reduce((s, t) => s + t.finalAmount, 0), [periodTransactions]);
-  const periodHPP = useMemo(() => periodTransactions.reduce((s, t) => s + t.totalCost, 0), [periodTransactions]);
+  // 3. Computed Financial Metrics for the Period (Net after returns)
+  const periodSales = useMemo(
+    () =>
+      periodTransactions.reduce(
+        (s, t) => s + Math.max(0, t.finalAmount - (t.totalReturnedAmount || 0)),
+        0
+      ),
+    [periodTransactions]
+  );
+  const periodHPP = useMemo(
+    () =>
+      periodTransactions.reduce(
+        (s, t) => s + Math.max(0, t.totalCost - (t.totalReturnedCost || 0)),
+        0
+      ),
+    [periodTransactions]
+  );
   const periodGrossProfit = periodSales - periodHPP;
   const periodTotalExpenses = useMemo(() => periodExpenses.reduce((s, e) => s + e.amount, 0), [periodExpenses]);
   const periodNetProfit = periodGrossProfit - periodTotalExpenses;
@@ -130,25 +148,48 @@ export const AnalyticsDashboard: React.FC = () => {
   // Active Kasbon Total (Global current balance)
   const totalActiveDebt = useMemo(() => customers.reduce((s, c) => s + (c.totalDebt || 0), 0), [customers]);
 
-  // 4. Trend Data for Chart according to the active period
+  // 4. Trend Data for Chart according to the active period (using local date keys)
   const chartData = useMemo(() => {
-    const daysMap: { [key: string]: { date: string; displayDate: string; omzet: number; labaKotor: number; pengeluaran: number; labaBersih: number } } = {};
-    
-    // Generate all day keys between startDate and endDate
-    const currentCursor = new Date(startDate);
-    currentCursor.setHours(0, 0, 0, 0);
+    const toLocalDateKey = (d: Date) => {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    };
 
-    const endCursor = new Date(endDate);
+    const daysMap: { [key: string]: { date: string; displayDate: string; omzet: number; labaKotor: number; pengeluaran: number; labaBersih: number } } = {};
+
+    const effectiveStart =
+      periodType === 'ALL' && (periodTransactions.length > 0 || periodExpenses.length > 0)
+        ? new Date(
+            Math.min(
+              ...periodTransactions.map(t => new Date(t.timestamp).getTime()),
+              ...periodExpenses.map(e => new Date(e.timestamp).getTime())
+            )
+          )
+        : new Date(startDate);
+    effectiveStart.setHours(0, 0, 0, 0);
+
+    const currentCursor = new Date(effectiveStart);
+    const endCursor =
+      periodType === 'ALL'
+        ? new Date()
+        : new Date(endDate);
     endCursor.setHours(0, 0, 0, 0);
 
-    // Limit to max 60 days to keep chart performant and readable
+    // Limit to max 120 days to keep chart performant and readable
+    const totalDaysSpan = Math.max(0, Math.ceil((endCursor.getTime() - currentCursor.getTime()) / (24 * 60 * 60 * 1000)));
+    if (totalDaysSpan > 120) {
+      currentCursor.setDate(endCursor.getDate() - 119);
+    }
+
     let dayCount = 0;
-    while (currentCursor <= endCursor && dayCount <= 60) {
-      const dateKey = currentCursor.toISOString().slice(0, 10);
+    while (currentCursor <= endCursor && dayCount <= 120) {
+      const dateKey = toLocalDateKey(currentCursor);
       const displayDate = currentCursor.toLocaleDateString('id-ID', {
         day: 'numeric',
         month: 'short',
-        ...(dayCount > 14 ? {} : { weekday: 'short' })
+        ...(totalDaysSpan > 14 ? {} : { weekday: 'short' }),
       });
 
       daysMap[dateKey] = {
@@ -164,18 +205,20 @@ export const AnalyticsDashboard: React.FC = () => {
       dayCount++;
     }
 
-    // Populate transactions
+    // Populate transactions (net after returns)
     periodTransactions.forEach(t => {
-      const dateKey = t.timestamp.slice(0, 10);
+      const dateKey = toLocalDateKey(new Date(t.timestamp));
       if (daysMap[dateKey]) {
-        daysMap[dateKey].omzet += t.finalAmount;
-        daysMap[dateKey].labaKotor += t.grossProfit;
+        const netSales = Math.max(0, t.finalAmount - (t.totalReturnedAmount || 0));
+        const netCost = Math.max(0, t.totalCost - (t.totalReturnedCost || 0));
+        daysMap[dateKey].omzet += netSales;
+        daysMap[dateKey].labaKotor += netSales - netCost;
       }
     });
 
     // Populate expenses
     periodExpenses.forEach(e => {
-      const dateKey = e.timestamp.slice(0, 10);
+      const dateKey = toLocalDateKey(new Date(e.timestamp));
       if (daysMap[dateKey]) {
         daysMap[dateKey].pengeluaran += e.amount;
       }
@@ -187,14 +230,42 @@ export const AnalyticsDashboard: React.FC = () => {
     });
 
     return Object.values(daysMap);
-  }, [periodTransactions, periodExpenses, startDate, endDate]);
+  }, [periodTransactions, periodExpenses, startDate, endDate, periodType]);
 
-  // 5. Top Selling Products in Selected Period
+  // 5. Top Selling Products in Selected Period (net after returns & invoice discount)
   const topProducts = useMemo(() => {
     const map: { [key: string]: { name: string; quantity: number; revenue: number; profit: number } } = {};
 
     periodTransactions.forEach(t => {
+      const returnedQtyByCartId = new Map<string, number>();
+      (t.returnRecords || []).forEach(rec => {
+        (rec.items || []).forEach(ri => {
+          returnedQtyByCartId.set(
+            ri.cartItemId,
+            (returnedQtyByCartId.get(ri.cartItemId) || 0) + (ri.returnedQuantity || 0)
+          );
+        });
+      });
+
+      const netTrxSales = Math.max(0, t.finalAmount - (t.totalReturnedAmount || 0));
+      const activeGrossSub = t.items.reduce((sum, item) => {
+        const retQty = returnedQtyByCartId.get(item.id) || 0;
+        const activeQty = Math.max(0, item.quantity - retQty);
+        const unitRev = item.quantity > 0 ? item.subtotal / item.quantity : item.finalPricePerUnit;
+        return sum + activeQty * unitRev;
+      }, 0);
+      const revScale = activeGrossSub > 0 ? netTrxSales / activeGrossSub : 1;
+
       t.items.forEach(item => {
+        const retQty = returnedQtyByCartId.get(item.id) || 0;
+        const activeQty = Math.max(0, item.quantity - retQty);
+        if (activeQty <= 0) return;
+
+        const unitRev = item.quantity > 0 ? item.subtotal / item.quantity : item.finalPricePerUnit;
+        const unitCost = item.quantity > 0 ? item.subtotalCost / item.quantity : item.finalCostPerUnit;
+        const activeRev = Math.round(activeQty * unitRev * revScale);
+        const activeCost = Math.round(activeQty * unitCost);
+
         if (!map[item.productId]) {
           map[item.productId] = {
             name: item.productName,
@@ -203,9 +274,9 @@ export const AnalyticsDashboard: React.FC = () => {
             profit: 0,
           };
         }
-        map[item.productId].quantity += item.quantity;
-        map[item.productId].revenue += item.subtotal;
-        map[item.productId].profit += (item.subtotal - item.subtotalCost);
+        map[item.productId].quantity += activeQty;
+        map[item.productId].revenue += activeRev;
+        map[item.productId].profit += activeRev - activeCost;
       });
     });
 
@@ -214,23 +285,27 @@ export const AnalyticsDashboard: React.FC = () => {
       .slice(0, 5);
   }, [periodTransactions]);
 
-  // 6. Payment Method Distribution in Selected Period
+  // 6. Payment Method Distribution in Selected Period (net after returns)
   const paymentDistribution = useMemo(() => {
     const map: { [key: string]: number } = {
       TUNAI: 0,
       QRIS: 0,
       TRANSFER: 0,
       KASBON: 0,
+      SALDO_DEPOSIT: 0,
     };
 
     periodTransactions.forEach(t => {
-      map[t.paymentMethod] = (map[t.paymentMethod] || 0) + t.finalAmount;
+      const netAmt = Math.max(0, t.finalAmount - (t.totalReturnedAmount || 0));
+      map[t.paymentMethod] = (map[t.paymentMethod] || 0) + netAmt;
     });
 
-    return Object.entries(map).map(([name, value]) => ({
-      name,
-      value,
-    }));
+    return Object.entries(map)
+      .filter(([name, value]) => name !== 'SALDO_DEPOSIT' || value > 0)
+      .map(([name, value]) => ({
+        name,
+        value,
+      }));
   }, [periodTransactions]);
 
   // 7. Hourly Peak Hours Breakdown in Selected Period
@@ -369,6 +444,18 @@ export const AnalyticsDashboard: React.FC = () => {
               }`}
             >
               Bulan Lalu
+            </button>
+
+            <button
+              id="analytics-period-all"
+              onClick={() => setPeriodType('ALL')}
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
+                periodType === 'ALL'
+                  ? 'bg-[#1d4ed8] text-white shadow-2xs'
+                  : 'bg-[#f2f3ff] hover:bg-[#e2e7ff] text-[#434655] hover:text-[#131b2e]'
+              }`}
+            >
+              Semua Periode
             </button>
 
             <button

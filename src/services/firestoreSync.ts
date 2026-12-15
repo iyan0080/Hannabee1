@@ -393,6 +393,35 @@ export async function deleteExpenseFromFirestore(expenseId: string): Promise<voi
   }
 }
 
+export async function markExpensesNotDuplicateInFirestore(
+  expenseIds: string[],
+  isNotDuplicate: boolean,
+  verifiedNotDuplicateAt?: string
+): Promise<void> {
+  if (expenseIds.length === 0) return;
+  try {
+    const chunkSize = 400;
+    for (let i = 0; i < expenseIds.length; i += chunkSize) {
+      const chunk = expenseIds.slice(i, i + chunkSize);
+      const batch = writeBatch(db);
+      for (const id of chunk) {
+        const docRef = doc(db, COLLECTIONS.EXPENSES, id);
+        batch.set(
+          docRef,
+          {
+            isNotDuplicate,
+            verifiedNotDuplicateAt: isNotDuplicate ? (verifiedNotDuplicateAt || new Date().toISOString()) : null,
+          },
+          { merge: true }
+        );
+      }
+      await batch.commit();
+    }
+  } catch (err) {
+    console.error('Error marking expenses not duplicate in Firestore:', err);
+  }
+}
+
 export async function saveCustomerToFirestore(customer: Customer): Promise<void> {
   try {
     const docRef = doc(db, COLLECTIONS.CUSTOMERS, customer.id);

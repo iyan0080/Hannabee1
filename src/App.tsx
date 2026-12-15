@@ -295,13 +295,12 @@ function MainApp() {
               <h2 className="font-display font-semibold text-sm sm:text-base text-[#131b2e] truncate">
                 {tabTitles[activeTab]?.title}
               </h2>
-              <span className="hidden md:inline-flex items-center gap-1.5 text-xs font-semibold text-[#004f35] whitespace-nowrap shrink-0">
-                <span className="text-[#c4c5d7]">·</span>
+              <div className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#006a48]/15 text-[#004f35] text-xs font-semibold whitespace-nowrap shrink-0">
+                <span className="w-2 h-2 rounded-full bg-[#004f35]" />
                 <span>Toko Buka</span>
-              </span>
-              <div className="hidden xl:flex items-center gap-1.5 text-xs text-[#434655] font-medium tabular-nums whitespace-nowrap shrink-0">
-                <span className="text-[#c4c5d7]">·</span>
-                <Clock size={14} className="text-[#747686]" />
+              </div>
+              <div className="hidden lg:flex items-center gap-1.5 text-xs text-[#434655] font-medium tabular-nums whitespace-nowrap shrink-0">
+                <Clock size={15} className="text-[#747686]" />
                 <span>{formattedClock} WIB · {formattedDate}</span>
               </div>
             </div>

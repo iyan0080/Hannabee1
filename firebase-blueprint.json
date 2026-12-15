@@ -43,7 +43,9 @@
         "description": { "type": "string" },
         "amount": { "type": "number" },
         "paymentMethod": { "type": "string" },
-        "date": { "type": "string" }
+        "date": { "type": "string" },
+        "isNotDuplicate": { "type": "boolean", "description": "Penanda bahwa data yang mirip pada tanggal yang sama bukan duplikat" },
+        "verifiedNotDuplicateAt": { "type": "string", "description": "Waktu verifikasi penandaan bukan duplikat (ISO string)" }
       },
       "required": ["id", "amount", "date"]
     },

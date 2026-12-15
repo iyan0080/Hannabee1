@@ -204,30 +204,30 @@ export const CancelReturnModal: React.FC<CancelReturnModalProps> = ({
   const isFullyCancelled = transaction.status === 'BATAL';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden border border-slate-200 flex flex-col max-h-[92vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#131b2e]/50 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto">
+      <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden border border-[#c4c5d7]/40 flex flex-col max-h-[92vh]">
         {/* Header */}
-        <div className="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+        <div className="bg-[#0037b0] text-white px-5 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-red-500/20 text-red-400 flex items-center justify-center font-bold">
+            <div className="w-9 h-9 rounded-xl bg-white/15 text-[#ffdad6] flex items-center justify-center font-bold">
               <RotateCcw size={18} />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="font-bold text-sm sm:text-base">Pembatalan & Retur Pesanan</h3>
-                <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-800 text-slate-300 font-semibold">
+                <h3 className="font-display font-bold text-sm sm:text-base">Pembatalan &amp; Retur Pesanan</h3>
+                <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-white/15 text-white font-semibold">
                   {transaction.invoiceNumber}
                 </span>
               </div>
-              <p className="text-xs text-slate-400 mt-0.5">
-                Pelanggan: <strong className="text-white">{transaction.customerName || 'Umum'}</strong> • Total: <strong className="text-emerald-400 font-mono">{formatRupiah(transaction.finalAmount)}</strong>
+              <p className="text-xs text-[#cad3ff] mt-0.5">
+                Pelanggan: <strong className="text-white">{transaction.customerName || 'Umum'}</strong> · Total: <strong className="text-[#6ffbbe] font-mono tabular-nums">{formatRupiah(transaction.finalAmount)}</strong>
               </p>
             </div>
           </div>
           <button
             id="close-cancel-modal-btn"
             onClick={onClose}
-            className="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800 transition"
+            className="text-white/80 hover:text-white p-1.5 rounded-lg hover:bg-white/15 transition cursor-pointer"
           >
             <X size={18} />
           </button>

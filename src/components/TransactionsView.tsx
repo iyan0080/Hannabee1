@@ -322,7 +322,7 @@ export const TransactionsView: React.FC = () => {
                             BATAL
                           </span>
                         )}
-                        {isPartialReturn && (
+                        {(isPartialReturn || (hasReturn && !isCancelled)) && (
                           <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-indigo-100 text-indigo-800">
                             RETUR
                           </span>
@@ -455,12 +455,14 @@ export const TransactionsView: React.FC = () => {
                         <>
                           <div className="font-semibold text-teal-700 font-mono">
                             {formatRupiah(
-                              isPartialReturn && trx.totalReturnedAmount
-                                ? Math.max(0, trx.grossProfit - (trx.totalReturnedAmount - (trx.totalReturnedCost || 0)))
+                              returnedAmount > 0
+                                ? Math.max(0, trx.grossProfit - (returnedAmount - (trx.totalReturnedCost || 0)))
                                 : trx.grossProfit
                             )}
                           </div>
-                          <div className="text-[10px] text-slate-400">Modal: {formatRupiah(trx.totalCost)}</div>
+                          <div className="text-[10px] text-slate-400">
+                            Modal: {formatRupiah(Math.max(0, trx.totalCost - (trx.totalReturnedCost || 0)))}
+                          </div>
                         </>
                       )}
                     </td>
